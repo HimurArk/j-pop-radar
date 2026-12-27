@@ -1,0 +1,137 @@
+{
+  "_ayuda": "Origen decidido a mano. Manda sobre MusicBrainz. La clave es el identificador del artista en Spotify y los países van con su código de dos letras. Una lista vacía significa «sin confirmar».",
+  "artistas": {
+    "4jtwvvkDVrBZosFsvbSLXm": {
+      "nombre": "EBiDAN (恵比寿学園男子部)",
+      "paises": [
+        "JP"
+      ]
+    },
+    "4wCW8kZ8LL7QIdcE8EOKPP": {
+      "nombre": "BE:FIRST",
+      "paises": [
+        "JP"
+      ]
+    },
+    "2hYEEgRuJ4XS4B8y7E75TO": {
+      "nombre": "YAO",
+      "paises": [
+        "JP"
+      ]
+    },
+    "56NKtypwi90dIOb5ZQZwHb": {
+      "nombre": "The NuTs",
+      "paises": [
+        "KR"
+      ]
+    },
+    "15Z5mFdFBkUbtTZhI0DDVP": {
+      "nombre": "Dw",
+      "paises": [
+        "FI"
+      ]
+    },
+    "2Jfsm2UQsgIpyfnksNNIzj": {
+      "nombre": "Ida",
+      "paises": [
+        "FI"
+      ]
+    },
+    "088hJWSolrJNzoNBo2cyOd": {
+      "nombre": "Happoradio",
+      "paises": [
+        "FI"
+      ]
+    },
+    "1giTQ9u4r1UbOHoXulcRKg": {
+      "nombre": "Los Niños Cantores de Huaraz",
+      "paises": [
+        "PE"
+      ]
+    },
+    "7rJjGMkG9KsWFpsfVStaAO": {
+      "nombre": "Los Toribianitos",
+      "paises": [
+        "PE"
+      ]
+    },
+    "1qYK0WhOiskokw0vPdD0Ka": {
+      "nombre": "Coral Infantil Colegio Manuel Pardo Chiclayo",
+      "paises": [
+        "PE"
+      ]
+    },
+    "5YP9xkr9fmA28e2XWOrouc": {
+      "nombre": "Masiel Malaga Y Su Salsa Red",
+      "paises": [
+        "PE"
+      ]
+    },
+    "73AUztsJzUjgypIsi0Eiih": {
+      "nombre": "La Bella Luz",
+      "paises": [
+        "PE"
+      ]
+    },
+    "4ijIJHRHj2vF4HkvB2gyL8": {
+      "nombre": "Hnos Silva",
+      "paises": [
+        "PE"
+      ]
+    },
+    "2tWO1OEeRRYUBUKoOv1y2v": {
+      "nombre": "Son del Duke",
+      "paises": [
+        "PE"
+      ]
+    },
+    "6xONmQbNz6KhUEabbxPb6S": {
+      "nombre": "Claveles de la Cumbia",
+      "paises": [
+        "PE"
+      ]
+    },
+    "6SBThOgbJFtWxxm3jHH2HI": {
+      "nombre": "Los Villacorta Orquesta",
+      "paises": [
+        "PE"
+      ]
+    },
+    "5QHqjQTigi1ONheEnTBy3G": {
+      "nombre": "Coro Infantil Manuel Pardo de Chiclayo",
+      "paises": [
+        "PE"
+      ]
+    },
+    "2nzflrrUXLvQ6TRroXwKTP": {
+      "nombre": "EL GRAN SAICO Y SU NUEVA GENERACION",
+      "paises": [
+        "PE"
+      ]
+    },
+    "5YraZzbamHOe2bz9Uxw0zE": {
+      "nombre": "Amor Paisano",
+      "paises": [
+        "PE"
+      ]
+    },
+    "396ZsxEc3udqLC2zyTjux5": {
+      "nombre": "Niños Cantores de Arequipa",
+      "paises": [
+        "PE"
+      ]
+    },
+    "7i9bNUSGORP5MIgrii3cJc": {
+      "nombre": "B'z",
+      "paises": [
+        "JP"
+      ]
+    },
+    "76QUiw7IqXtPsy2dqmr2ev": {
+      "nombre": "Suzukisuzuki",
+      "paises": [
+        "JP"
+      ]
+    }
+  }
+}

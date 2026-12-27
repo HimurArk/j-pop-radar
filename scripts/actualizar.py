@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Actualiza los datos de J-POP RADAR. Solo usa la biblioteca estándar de Python.
+
+Cada ejecución:
+  1. lee el Top 200 diario de Spotify de cada país en kworb.net;
+  2. busca portada, álbum, género y audio de las canciones nuevas en iTunes y Deezer;
+  3. busca el país de los artistas nuevos en MusicBrainz, por su identificador exacto de Spotify;
+  4. guarda el ranking del día, el historial de posiciones y la copia de Apple Music.
+
+Si una fuente falla, se conserva lo último que se guardó. Nunca se rellenan datos inventados.
+"""
+import argparse
+import datetime as dt
+import html
+import json
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+PAISES = ["jp", "kr", "fi", "pe"]
+DATOS = Path(__file__).resolve().parent.parent / "datos"
+DIAS_HISTORIAL = 60
+REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró
+PAUSA_ITUNES = 3.2        # iTunes admite unas 20 búsquedas por minuto
+AGENTE = "jpop-radar/2.0"
+
+
+# ───────────── Utilidades ─────────────
+def leer(ruta, defecto):
+    ruta = DATOS / ruta
+    return json.loads(ruta.read_text("utf-8")) if ruta.exists() else defecto
+
+
+def guardar(ruta, dato, compacto=True):
+    ruta = DATOS / ruta
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    forma = {"separators": (",", ":")} if compacto else {"indent": 2}
+    temporal = ruta.with_suffix(".tmp")
+    temporal.write_text(json.dumps(dato, ensure_ascii=False, **forma) + "\n", "utf-8")
+    temporal.replace(ruta)
+
+
+def pedir(url, intentos=3, espera=2):
+    for i in range(intentos):
+        try:
+            peticion = urllib.request.Request(url, headers={"User-Agent": AGENTE})
+            with urllib.request.urlopen(peticion, timeout=25) as r:
+                return r.read().decode("utf-8")
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if i == intentos - 1 or getattr(e, "code", 0) == 404:
+                raise
+            time.sleep(espera * 2 ** i)
+
+
+def pedir_json(url, **k):
+    return json.loads(pedir(url, **k))
+
+
+def norm(s):
+    s = unicodedata.normalize("NFD", unicodedata.normalize("NFKC", s or "").lower())
+    s = "".join(c for c in s if not "\u0300" <= c <= "\u036f")
+    return re.sub(r"[\W_]+", " ", unicodedata.normalize("NFC", s)).strip()
+
+
+def base(titulo):
+    """Título sin paréntesis ni añadidos como « - Remastered»."""
+    return norm(re.sub(r"\s*[(\[（].*?[)\]）]|\s+-\s+.*$", "", titulo)) or norm(titulo)
+
+
+def parecido(a, b):
+    a, b = norm(a), norm(b)
+    return bool(a and b) and (a == b or (min(len(a), len(b)) >= 3 and (a in b or b in a)))
+
+
+def hace_poco(fecha):
+    return bool(fecha) and (dt.date.today() - dt.date.fromisoformat(fecha)).days < REINTENTO_DIAS
+
+
+# ───────────── 1. Ranking ─────────────
+def leer_kworb(pagina):
+    """Convierte la página de kworb.net en (día, canciones). Falla si el formato no es el esperado."""
+    dia = re.search(r"(\d{4})/(\d\d)/(\d\d)", pagina[:pagina.index("<table")])
+    if not dia:
+        raise ValueError("kworb.net: no aparece la fecha")
+    numero = lambda s: int(re.sub(r"[^\d]", "", s) or 0)
+    canciones = []
+    for fila in re.findall(r"<tr[^>]*>(.*?)</tr>", pagina[pagina.index("<tbody"):], re.S):
+        td = [html.unescape(re.sub("<[^>]+>", "", x)).strip() for x in re.findall(r"<td[^>]*>(.*?)</td>", fila, re.S)]
+        enlaces = re.findall(r'<a href="\.\./(artist|track)/(\w+)\.html">(.*?)</a>', fila)
+        artistas = [[i, html.unescape(n)] for tipo, i, n in enlaces if tipo == "artist"]
+        pista = next(((i, html.unescape(n)) for tipo, i, n in enlaces if tipo == "track"), None)
+        if len(td) < 11 or not artistas or not pista:
+            continue
+        cambio = td[1]
+        canciones.append({
+            "n": int(td[0]), "sp": pista[0], "titulo": pista[1], "artistas": artistas,
+            "cambio": "new" if cambio == "NEW" else "re" if cambio == "RE" else int(cambio) if re.fullmatch(r"[+-]\d+", cambio) else 0,
+            "dias": numero(td[3]), "mejor": numero(td[4]), "oyes": numero(td[6]), "semana": numero(td[8]),
+        })
+    if len(canciones) < 150 or [c["n"] for c in canciones] != list(range(1, len(canciones) + 1)):
+        raise ValueError(f"kworb.net: ranking incompleto ({len(canciones)} filas)")
+    return "-".join(dia.groups()), canciones
+
+
+# ───────────── 2. Portada, álbum, género y audio ─────────────
+class Itunes:
+    """Búsquedas espaciadas. Si Apple limita las peticiones, se deja para el día siguiente."""
+    def __init__(self, maximo):
+        self.quedan, self.ultima, self.fallos = maximo, 0, 0
+
+    def buscar(self, cc, cancion):
+        if self.quedan <= 0 or self.fallos >= 5:
+            return None
+        self.quedan -= 1
+        time.sleep(max(0, self.ultima + PAUSA_ITUNES - time.time()))
+        self.ultima = time.time()
+        artista, titulo = cancion["artistas"][0][1], cancion["titulo"]
+        q = urllib.parse.urlencode({"media": "music", "entity": "song", "limit": 25, "country": cc, "term": f"{base(titulo)} {artista}"})
+        try:
+            lista = pedir_json("https://itunes.apple.com/search?" + q, intentos=1).get("results", [])
+            self.fallos = 0
+        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError):
+            self.fallos += 1
+            time.sleep(20 * self.fallos)      # Apple corta unos segundos cuando hay demasiadas
+            return None
+        validas = [y for y in lista if y.get("trackId") and parecido(y.get("artistName"), artista) and base(y.get("trackName", "")) == base(titulo)]
+        validas.sort(key=lambda y: (norm(y["trackName"]) == norm(titulo), bool(y.get("previewUrl"))), reverse=True)
+        if not validas:
+            return {}
+        y = validas[0]
+        return {"apple": str(y["trackId"]), "album": y.get("collectionName", ""), "cover": y.get("artworkUrl100", ""), "preview": y.get("previewUrl", ""),
+                "primary": y.get("primaryGenreName", ""), "release": (y.get("releaseDate") or "")[:10], "url": y.get("trackViewUrl", "")}
+
+
+def deezer(ruta):
+    d = pedir_json("https://api.deezer.com/" + ruta)
+    if d.get("error", {}).get("code") == 4:      # cuota: 50 peticiones cada 5 segundos
+        time.sleep(5)
+        d = pedir_json("https://api.deezer.com/" + ruta)
+    if "error" in d:
+        raise ValueError(d["error"].get("message", "error de Deezer"))
+    return d
+
+
+def buscar_deezer(cancion):
+    artista, titulo = cancion["artistas"][0][1], cancion["titulo"]
+    lista = deezer("search?limit=25&q=" + urllib.parse.quote(f"{artista} {base(titulo)}")).get("data", [])
+    validas = [y for y in lista if norm(y["artist"]["name"]) == norm(artista) and base(y["title"]) == base(titulo)]
+    validas.sort(key=lambda y: (norm(y["title"]) == norm(titulo), bool(y.get("preview"))), reverse=True)
+    if not validas:
+        return {}
+    y = validas[0]
+    album = deezer(f"album/{y['album']['id']}")
+    return {"id": str(y["id"]), "aid": str(y["artist"]["id"]), "album": y["album"]["title"], "alb": y["album"]["id"],
+            "cover": (y["album"].get("cover_big") or "").replace("500x500", "400x400"), "prev": int(bool(y.get("preview"))),
+            "genres": [[g["id"], g["name"]] for g in album.get("genres", {}).get("data", [])], "release": album.get("release_date", "")}
+
+
+def completar_canciones(rankings, catalogo, itunes):
+    """Primero las que más se ven: locales y Top 50. Cada canción se busca una sola vez."""
+    pendientes = {}
+    for cc, r in rankings.items():
+        for c in r["canciones"]:
+            m = catalogo.get(c["sp"])
+            if m is None or (not m.get("cover") and not hace_poco(m.get("visto"))):
+                orden = (not (c["local"] or c["n"] <= 50), c["n"])
+                if c["sp"] not in pendientes or orden < pendientes[c["sp"]][0]:
+                    pendientes[c["sp"]] = (orden, cc, c)
+    hoy = dt.date.today().isoformat()
+    for _, cc, c in sorted(pendientes.values(), key=lambda x: x[0]):
+        meta = fallo = None
+        # iTunes describe mejor el género de la música japonesa y coreana; en el resto basta Deezer.
+        for fuente in (["itunes", "deezer"] if cc in ("jp", "kr") else ["deezer", "itunes"]):
+            try:
+                meta = itunes.buscar(cc, c) if fuente == "itunes" else buscar_deezer(c)
+            except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError):
+                meta = None
+            if meta:
+                break
+            fallo = fallo or meta is None
+        if meta:
+            catalogo[c["sp"]] = {**meta, "visto": hoy}
+        elif not fallo:
+            catalogo[c["sp"]] = {"visto": hoy}
+    return len(pendientes)
+
+
+# ───────────── 3. Origen de los artistas ─────────────
+def completar_artistas(rankings, artistas):
+    faltan = {}
+    for r in rankings.values():
+        for c in r["canciones"]:
+            i, nombre = c["artistas"][0]
+            a = artistas.get(i)
+            if a is None or (not a["paises"] and not hace_poco(a.get("visto"))):
+                faltan[i] = nombre
+    ids, hoy = list(faltan), dt.date.today().isoformat()
+    for k in range(0, len(ids), 80):
+        lote = ids[k:k + 80]
+        q = "&".join("resource=" + urllib.parse.quote(f"https://open.spotify.com/artist/{i}", safe="") for i in lote)
+        try:
+            d = pedir_json("https://musicbrainz.org/ws/2/url?fmt=json&inc=artist-rels&" + q, intentos=5)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            d = {}
+        halladas = {}
+        for u in d.get("urls") or ([d] if d.get("resource") else []):
+            for rel in u.get("relations", []):
+                pais = (rel.get("artist") or {}).get("country") or ""
+                if re.fullmatch(r"[A-WYZ][A-Z]", pais):
+                    halladas.setdefault(u["resource"].rsplit("/", 1)[-1], []).append(pais)
+        for i in lote:
+            artistas[i] = {"nombre": faltan[i], "paises": sorted(set(halladas.get(i, []))), "visto": hoy}
+        time.sleep(1.2)
+    return len(ids)
+
+
+def origen(cancion, artistas, correcciones):
+    i = cancion["artistas"][0][0]
+    if i in correcciones:
+        return correcciones[i]["paises"]
+    return artistas.get(i, {}).get("paises", [])
+
+
+# ───────────── 4. Apple Music ─────────────
+def actualizar_apple(cc):
+    f = pedir_json(f"https://rss.marketingtools.apple.com/api/v2/{cc}/music/most-played/50/songs.json")["feed"]
+    if len(f.get("results", [])) < 25 or f.get("country") != cc:
+        raise ValueError("ranking incompleto")
+    campos = ("id", "name", "artistName", "artistId", "releaseDate", "artworkUrl100", "url")
+    guardar(f"apple/{cc}.json", {"updated": f["updated"], "country": cc, "results": [
+        {**{k: r[k] for k in campos if r.get(k)}, "genres": [{"genreId": g["genreId"], "name": g["name"]} for g in r.get("genres", [])]} for r in f["results"]]})
+
+
+# ───────────── Programa ─────────────
+def main():
+    p = argparse.ArgumentParser(description="Actualiza los datos de J-POP RADAR")
+    p.add_argument("--max-itunes", type=int, default=120, help="búsquedas máximas en iTunes")
+    op = p.parse_args()
+    catalogo, artistas = leer("catalogo.json", {}), leer("artistas.json", {})
+    correcciones = leer("origenes.json", {"artistas": {}})["artistas"]
+    avisos, rankings = [], {}
+
+    for cc in PAISES:
+        try:
+            dia, canciones = leer_kworb(pedir(f"https://kworb.net/spotify/country/{cc}_daily.html"))
+            rankings[cc] = {"dia": dia, "canciones": canciones}
+        except Exception as e:
+            avisos.append(f"{cc}: ranking no actualizado ({e})")
+        try:
+            actualizar_apple(cc)
+        except Exception as e:
+            avisos.append(f"{cc}: Apple Music no actualizado ({e})")
+
+    try:
+        print("Artistas consultados:", completar_artistas(rankings, artistas))
+    except Exception as e:
+        avisos.append(f"MusicBrainz: {e}")
+    for cc, r in rankings.items():
+        for c in r["canciones"]:
+            c["origen"] = origen(c, artistas, correcciones)
+            c["local"] = cc.upper() in c["origen"]
+    print("Canciones consultadas:", completar_canciones(rankings, catalogo, Itunes(op.max_itunes)))
+    guardar("catalogo.json", catalogo)
+    guardar("artistas.json", artistas)
+
+    for cc, r in rankings.items():
+        anterior = leer(f"ranking/{cc}.json", {}).get("dia", "")
+        if r["dia"] < anterior:
+            avisos.append(f"{cc}: kworb.net devolvió un día anterior al guardado")
+            continue
+        guardar(f"ranking/{cc}.json", {"dia": r["dia"], "tracks": [
+            {"nat": c["n"], "sp": c["sp"], "title": c["titulo"], "artists": c["artistas"], "delta": c["cambio"], "days": c["dias"], "peak": c["mejor"],
+             "streams": c["oyes"], "week": c["semana"], "origin": c["origen"], **{k: v for k, v in catalogo.get(c["sp"], {}).items() if k != "visto" and v}}
+            for c in r["canciones"]]})
+        historial = leer(f"historial/{cc}.json", {})
+        historial[r["dia"]] = [c["sp"] for c in r["canciones"]]
+        guardar(f"historial/{cc}.json", dict(sorted(historial.items())[-DIAS_HISTORIAL:]))
+        con = sum(bool(catalogo.get(c["sp"], {}).get("cover")) for c in r["canciones"])
+        print(f"{cc}: {r['dia']}, {len(r['canciones'])} canciones, {sum(c['local'] for c in r['canciones'])} locales, {con} con portada")
+
+    for a in avisos:
+        print("::warning::" + a)
+    if not rankings:
+        sys.exit("No se pudo leer ningún ranking")
+
+
+if __name__ == "__main__":
+    main()
