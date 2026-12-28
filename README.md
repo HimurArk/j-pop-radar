@@ -5,8 +5,8 @@ Rankings musicales de Japón, Corea del Sur, Finlandia, Perú, Indonesia y Filip
 - **`index.html` y `app.js`**: la app. No necesita servidor ni claves.
 - **`scripts/actualizar.py`**: recoge los datos. Solo usa Python estándar.
 - **`.github/workflows/diario.yml`**: ejecuta el script dos veces al día y publica la web en GitHub Pages.
-- **`datos/`**: lo que lee la app. `ranking` es el último Top 200, `historial` las posiciones de los últimos 60 días y `apple` el ranking de Apple Music.
+- **`datos/`**: lo que lee la app. `ranking` es el último Top 200 diario, `semanal` el último semanal, `semanas` las semanas guardadas y `mensual` la suma de las cuatro últimas, `historial` las posiciones de los últimos 60 días y `apple` el ranking de Apple Music.
 
 ## Fuentes
 
-Top 200 diario de Spotify a través de [kworb.net](https://kworb.net/spotify/), Apple Music, iTunes, Deezer y [MusicBrainz](https://musicbrainz.org). Las portadas y los fragmentos de audio se cargan desde Apple y Deezer, no se guardan aquí.
+Top 200 diario y semanal de Spotify a través de [kworb.net](https://kworb.net/spotify/), Apple Music, iTunes, Deezer y [MusicBrainz](https://musicbrainz.org). Las portadas y los fragmentos de audio se cargan desde Apple y Deezer, no se guardan aquí.

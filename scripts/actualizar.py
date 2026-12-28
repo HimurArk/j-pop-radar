@@ -5,7 +5,8 @@ Cada ejecución:
   1. lee el Top 200 diario de Spotify de cada país en kworb.net;
   2. busca portada, álbum, género y audio de las canciones nuevas en iTunes y Deezer;
   3. busca el país de los artistas nuevos en MusicBrainz, por su identificador exacto de Spotify;
-  4. guarda el ranking del día, el historial de posiciones y la copia de Apple Music.
+  4. guarda el ranking del día y el de la semana, el historial y la copia de Apple Music;
+  5. suma las últimas cuatro semanas para formar el ranking mensual.
 
 Si una fuente falla, se conserva lo último que se guardó. Nunca se rellenan datos inventados.
 """
@@ -25,6 +26,8 @@ from pathlib import Path
 PAISES = ["jp", "kr", "fi", "pe", "id", "ph"]
 DATOS = Path(__file__).resolve().parent.parent / "datos"
 DIAS_HISTORIAL = 60
+SEMANAS_HISTORIAL = 9
+SEMANAS_MES = 4
 REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró
 PAUSA_ITUNES = 3.2        # iTunes admite unas 20 búsquedas por minuto
 AGENTE = "jpop-radar/2.0"
@@ -82,8 +85,9 @@ def hace_poco(fecha):
 
 
 # ───────────── 1. Ranking ─────────────
-def leer_kworb(pagina):
-    """Convierte la página de kworb.net en (día, canciones). Falla si el formato no es el esperado."""
+def leer_kworb(pagina, semanal=False):
+    """Convierte la página de kworb.net en (día, canciones). Falla si el formato no es el esperado.
+    En el ranking semanal, «dias» son semanas y no existe la columna de 7 días."""
     dia = re.search(r"(\d{4})/(\d\d)/(\d\d)", pagina[:pagina.index("<table")])
     if not dia:
         raise ValueError("kworb.net: no aparece la fecha")
@@ -94,13 +98,13 @@ def leer_kworb(pagina):
         enlaces = re.findall(r'<a href="\.\./(artist|track)/(\w+)\.html">(.*?)</a>', fila)
         artistas = [[i, html.unescape(n)] for tipo, i, n in enlaces if tipo == "artist"]
         pista = next(((i, html.unescape(n)) for tipo, i, n in enlaces if tipo == "track"), None)
-        if len(td) < 11 or not artistas or not pista:
+        if len(td) < (9 if semanal else 11) or not artistas or not pista:
             continue
         cambio = td[1]
         canciones.append({
             "n": int(td[0]), "sp": pista[0], "titulo": pista[1], "artistas": artistas,
             "cambio": "new" if cambio == "NEW" else "re" if cambio == "RE" else int(cambio) if re.fullmatch(r"[+-]\d+", cambio) else 0,
-            "dias": numero(td[3]), "mejor": numero(td[4]), "oyes": numero(td[6]), "semana": numero(td[8]),
+            "dias": numero(td[3]), "mejor": numero(td[4]), "oyes": numero(td[6]), "semana": 0 if semanal else numero(td[8]),
         })
     if len(canciones) < 150 or [c["n"] for c in canciones] != list(range(1, len(canciones) + 1)):
         raise ValueError(f"kworb.net: ranking incompleto ({len(canciones)} filas)")
@@ -161,10 +165,10 @@ def buscar_deezer(cancion):
             "genres": [[g["id"], g["name"]] for g in album.get("genres", {}).get("data", [])], "release": album.get("release_date", "")}
 
 
-def completar_canciones(rankings, catalogo, itunes):
+def completar_canciones(listas, catalogo, itunes):
     """Primero las que más se ven: locales y Top 50. Cada canción se busca una sola vez."""
     pendientes = {}
-    for cc, r in rankings.items():
+    for cc, r in listas:
         for c in r["canciones"]:
             m = catalogo.get(c["sp"])
             if m is None or (not m.get("cover") and not hace_poco(m.get("visto"))):
@@ -191,9 +195,9 @@ def completar_canciones(rankings, catalogo, itunes):
 
 
 # ───────────── 3. Origen de los artistas ─────────────
-def completar_artistas(rankings, artistas):
+def completar_artistas(listas, artistas):
     faltan = {}
-    for r in rankings.values():
+    for _, r in listas:
         for c in r["canciones"]:
             i, nombre = c["artistas"][0]
             a = artistas.get(i)
@@ -238,6 +242,46 @@ def actualizar_apple(cc):
         {**{k: r[k] for k in campos if r.get(k)}, "genres": [{"genreId": g["genreId"], "name": g["name"]} for g in r.get("genres", [])]} for r in f["results"]]})
 
 
+# ───────────── 5. Semana y mes ─────────────
+def fila(c, catalogo, **extra):
+    return {"nat": c["n"], "sp": c["sp"], "title": c["titulo"], "artists": c["artistas"], **extra, "streams": c["oyes"], "origin": c["origen"],
+            **{k: v for k, v in catalogo.get(c["sp"], {}).items() if k != "visto" and v}}
+
+
+def sumar_mes(semanas):
+    """Suma las últimas semanas consecutivas, hasta cuatro. Una canción fuera del Top 200 de una semana no suma esa semana."""
+    dias = sorted(semanas, reverse=True)
+    usadas = dias[:1]
+    for d in dias[1:SEMANAS_MES]:
+        if (dt.date.fromisoformat(usadas[-1]) - dt.date.fromisoformat(d)).days != 7:
+            break
+        usadas.append(d)
+    suma = {}
+    for d in usadas:
+        for sp, titulo, artistas, oyes in semanas[d]:
+            c = suma.setdefault(sp, {"sp": sp, "titulo": titulo, "artistas": artistas, "oyes": 0, "semanas": 0})
+            c["oyes"] += oyes
+            c["semanas"] += 1
+    orden = sorted(suma.values(), key=lambda c: -c["oyes"])[:200]
+    return usadas, [{**c, "n": i} for i, c in enumerate(orden, 1)]
+
+
+def guardar_semana_y_mes(cc, r, catalogo, artistas, correcciones):
+    guardar(f"semanal/{cc}.json", {"dia": r["dia"], "tracks": [fila(c, catalogo, delta=c["cambio"], weeks=c["dias"], peak=c["mejor"]) for c in r["canciones"]]})
+    semanas = leer(f"semanas/{cc}.json", {})
+    semanas[r["dia"]] = [[c["sp"], c["titulo"], c["artistas"], c["oyes"]] for c in r["canciones"]]
+    semanas = dict(sorted(semanas.items())[-SEMANAS_HISTORIAL:])
+    guardar(f"semanas/{cc}.json", semanas)
+    usadas, canciones = sumar_mes(semanas)
+    # El movimiento se compara con el mes que terminaba una semana antes, si los dos están completos.
+    previas, antes = sumar_mes({d: s for d, s in semanas.items() if d < usadas[0]})
+    puesto = {c["sp"]: c["n"] for c in antes} if len(usadas) == len(previas) == SEMANAS_MES else None
+    for c in canciones:
+        c["origen"] = origen(c, artistas, correcciones)
+        c["cambio"] = None if puesto is None else puesto[c["sp"]] - c["n"] if c["sp"] in puesto else "new"
+    guardar(f"mensual/{cc}.json", {"dia": usadas[0], "semanas": len(usadas), "tracks": [fila(c, catalogo, delta=c["cambio"], weeks=c["semanas"]) for c in canciones]})
+
+
 # ───────────── Programa ─────────────
 def main():
     p = argparse.ArgumentParser(description="Actualiza los datos de J-POP RADAR")
@@ -245,7 +289,7 @@ def main():
     op = p.parse_args()
     catalogo, artistas = leer("catalogo.json", {}), leer("artistas.json", {})
     correcciones = leer("origenes.json", {"artistas": {}})["artistas"]
-    avisos, rankings = [], {}
+    avisos, rankings, semanales = [], {}, {}
 
     for cc in PAISES:
         try:
@@ -254,19 +298,25 @@ def main():
         except Exception as e:
             avisos.append(f"{cc}: ranking no actualizado ({e})")
         try:
+            dia, canciones = leer_kworb(pedir(f"https://kworb.net/spotify/country/{cc}_weekly.html"), semanal=True)
+            semanales[cc] = {"dia": dia, "canciones": canciones}
+        except Exception as e:
+            avisos.append(f"{cc}: ranking semanal no actualizado ({e})")
+        try:
             actualizar_apple(cc)
         except Exception as e:
             avisos.append(f"{cc}: Apple Music no actualizado ({e})")
 
+    todos = [*rankings.items(), *semanales.items()]
     try:
-        print("Artistas consultados:", completar_artistas(rankings, artistas))
+        print("Artistas consultados:", completar_artistas(todos, artistas))
     except Exception as e:
         avisos.append(f"MusicBrainz: {e}")
-    for cc, r in rankings.items():
+    for cc, r in todos:
         for c in r["canciones"]:
             c["origen"] = origen(c, artistas, correcciones)
             c["local"] = cc.upper() in c["origen"]
-    print("Canciones consultadas:", completar_canciones(rankings, catalogo, Itunes(op.max_itunes)))
+    print("Canciones consultadas:", completar_canciones(todos, catalogo, Itunes(op.max_itunes)))
     guardar("catalogo.json", catalogo)
     guardar("artistas.json", artistas)
 
@@ -276,14 +326,18 @@ def main():
             avisos.append(f"{cc}: kworb.net devolvió un día anterior al guardado")
             continue
         guardar(f"ranking/{cc}.json", {"dia": r["dia"], "tracks": [
-            {"nat": c["n"], "sp": c["sp"], "title": c["titulo"], "artists": c["artistas"], "delta": c["cambio"], "days": c["dias"], "peak": c["mejor"],
-             "streams": c["oyes"], "week": c["semana"], "origin": c["origen"], **{k: v for k, v in catalogo.get(c["sp"], {}).items() if k != "visto" and v}}
+            fila(c, catalogo, delta=c["cambio"], days=c["dias"], peak=c["mejor"], week=c["semana"])
             for c in r["canciones"]]})
         historial = leer(f"historial/{cc}.json", {})
         historial[r["dia"]] = [c["sp"] for c in r["canciones"]]
         guardar(f"historial/{cc}.json", dict(sorted(historial.items())[-DIAS_HISTORIAL:]))
         con = sum(bool(catalogo.get(c["sp"], {}).get("cover")) for c in r["canciones"])
         print(f"{cc}: {r['dia']}, {len(r['canciones'])} canciones, {sum(c['local'] for c in r['canciones'])} locales, {con} con portada")
+
+    for cc, r in semanales.items():
+        if r["dia"] >= leer(f"semanal/{cc}.json", {}).get("dia", ""):
+            guardar_semana_y_mes(cc, r, catalogo, artistas, correcciones)
+            print(f"{cc}: semana hasta el {r['dia']}, {sum(c['local'] for c in r['canciones'])} locales")
 
     for a in avisos:
         print("::warning::" + a)

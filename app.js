@@ -46,6 +46,14 @@ const SOURCES = {
   spotify: { name: "Spotify, Top 50 general", what: "canciones más escuchadas en Spotify" },
   deezer: { name: "Deezer", what: "canciones más escuchadas en Deezer" },
 };
+/* Los periodos largos salen solo de Spotify: las demás fuentes no publican rankings semanales ni mensuales. */
+const PERIODS = {
+  day:   { name: "Diario", dir: "ranking", late: 4 },   // kworb.net publica con uno o dos días de retraso
+  week:  { name: "Semanal", dir: "semanal", late: 11 },
+  month: { name: "Mensual", dir: "mensual", late: 11 },
+};
+const MONTH_WEEKS = 4;
+
 /* ───────────── Utilidades ───────────── */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -143,8 +151,8 @@ const LOADERS = {
     }).map(t => ({ ...t, looked: !!(t.album && t.preview && t.primary) })) };
   },
   /* Spotify no ofrece su ranking por país a otras páginas: el proceso diario lo guarda en datos/ranking. */
-  async spotify(cc) { const r = await ranking(cc); return { fetched: r.fetched, tracks: r.tracks.filter(t => t.nat <= LIMIT) }; },
-  async splocal(cc) { const r = await ranking(cc); return { fetched: r.fetched, tracks: r.tracks.filter(t => t.origin.includes(cc.toUpperCase())).slice(0, LIMIT).map((t, i) => ({ ...t, rank: i + 1 })) }; },
+  async spotify(cc) { const r = await ranking(cc, S.period); return { ...r, tracks: r.tracks.filter(t => t.nat <= LIMIT) }; },
+  async splocal(cc) { const r = await ranking(cc, S.period); return { ...r, tracks: r.tracks.filter(t => t.origin.includes(cc.toUpperCase())).slice(0, LIMIT).map((t, i) => ({ ...t, rank: i + 1 })) }; },
   async deezer(cc) {
     const d = await deezer(`playlist/${COUNTRIES[cc].deezer}`);
     if (!/^top /i.test(d.title || "") || !d.tracks?.data?.length) throw new Error("ranking no disponible");
@@ -155,9 +163,10 @@ const LOADERS = {
   },
 };
 const showsLocal = () => S.chart?.source === "splocal";
-const chosen = () => S.src !== "auto" && COUNTRIES[S.cc].sources.includes(S.src) ? S.src : "auto";
+const chosen = () => S.src !== "auto" && sources().includes(S.src) ? S.src : "auto";
 
 const isSpotify = src => src === "spotify" || src === "splocal";
+const sources = () => COUNTRIES[S.cc].sources.filter(s => S.period === "day" || isSpotify(s));
 const isDaily = src => src === "apple" || isSpotify(src);
 
 /* ───────────── Datos diarios ─────────────
@@ -170,7 +179,7 @@ async function dataFile(name, force) {
   try {
     const data = await getJSON(`datos/${name}.json`, 15000);
     files[name] = { data, t: Date.now(), stale: false };
-    if (!name.startsWith("historial")) store.set("file:" + name, data);
+    if (!/^(historial|semanal|mensual)/.test(name)) store.set("file:" + name, data);
     return data;
   } catch (e) {
     const old = m?.data || store.get("file:" + name, null);
@@ -179,9 +188,9 @@ async function dataFile(name, force) {
     return old;
   }
 }
-async function ranking(cc) {
-  const f = await dataFile("ranking/" + cc);
-  return { day: f.dia, fetched: Date.parse(f.dia + "T12:00:00"), tracks: f.tracks.map(t => ({
+async function ranking(cc, period = "day") {
+  const f = await dataFile(`${PERIODS[period].dir}/${cc}`);
+  return { day: f.dia, period, weeks: f.semanas || 1, fetched: Date.parse(f.dia + "T12:00:00"), tracks: f.tracks.map(t => ({
     id: t.apple ? "a" + t.apple : t.id ? "d" + t.id : "s" + t.sp, sp: t.sp, spArtist: t.artists[0], appleId: t.apple || "", deezerId: t.id || "", rank: t.nat, nat: t.nat,
     title: t.title, artist: t.artists.map(a => a[1]).join(", "), dzArtistId: t.aid || "", dzAlbumId: t.alb || 0, album: t.album || "",
     cover: t.apple ? art(t.cover, 400) : https(t.cover), url: https(t.url), preview: https(t.preview), hasPreview: !!(t.prev || t.preview), release: t.release || "", looked: true,
@@ -291,7 +300,7 @@ function applyTrend(chart) {
 }
 
 /* ───────────── Estado ───────────── */
-const S = { cc: store.get("cc", "jp"), src: store.get("src", "auto"), view: "chart", chart: null, busy: false, enriching: false, error: null, notes: [], origin: "all", genre: "all", q: "", scope: "all", sort: "asc", libQ: "", req: 0 };
+const S = { cc: store.get("cc", "jp"), src: store.get("src", "auto"), period: "day", view: "chart", chart: null, busy: false, enriching: false, error: null, notes: [], origin: "all", genre: "all", q: "", scope: "all", sort: "asc", libQ: "", req: 0 };
 /* Un enlace como «#fi» abre directamente ese país. */
 const linked = location.hash.slice(1);
 if (Object.hasOwn(COUNTRIES, linked)) { S.cc = linked; store.set("cc", linked); history.replaceState(null, "", location.pathname + location.search); }
@@ -303,7 +312,7 @@ const inLib = t => library.some(x => libKey(x) === libKey(t));
 
 async function load(force = false) {
   const req = ++S.req, cc = S.cc, live = () => req === S.req, src0 = chosen(), ckey = `chart:${cc}:${src0}`;
-  const cached = isDaily(src0 === "auto" ? COUNTRIES[cc].sources[0] : src0) ? null : store.get(ckey, null);
+  const cached = isDaily(src0 === "auto" ? sources()[0] : src0) ? null : store.get(ckey, null);
   document.documentElement.style.setProperty("--accent", COUNTRIES[cc].accent);
   S.error = null; S.notes = []; S.enriching = false;
   const same = S.chart?.cc === cc;
@@ -315,13 +324,13 @@ async function load(force = false) {
     return;
   }
   S.busy = true; render(!same);
-  if (force) for (const n of [`ranking/${cc}`, `apple/${cc}`, `historial/${cc}`]) if (files[n]) files[n].t = 0;
+  if (force) for (const n of [...Object.values(PERIODS).map(p => `${p.dir}/${cc}`), `apple/${cc}`, `historial/${cc}`]) if (files[n]) files[n].t = 0;
   const attempts = [];
-  for (const src of src0 === "auto" ? COUNTRIES[cc].sources : [src0]) {
+  for (const src of src0 === "auto" ? sources() : [src0]) {
     try {
       const r = await LOADERS[src](cc);
       if (!live()) return;
-      const chart = { cc, source: src, fetched: r.fetched || Date.now(), tracks: r.tracks, skipped: attempts, complete: false };
+      const chart = { cc, source: src, period: r.period || "day", weeks: r.weeks, fetched: r.fetched || Date.now(), tracks: r.tracks, skipped: attempts, complete: false };
       applyTrend(chart); reuse(chart, cached);
       const animate = !S.chart;
       S.chart = chart; S.busy = false; if (!isDaily(src)) store.set(ckey, chart); render(animate);
@@ -362,8 +371,9 @@ const isFiltered = () => S.origin !== "all" || S.genre !== "all" || norm(S.q) ||
 
 const searchLinks = t => { const q = encodeURIComponent(`${t.title} ${t.artist}`); return { yt: `https://www.youtube.com/results?search_query=${q}`, sp: `https://open.spotify.com/search/${q}` }; };
 function trendHTML(t) {
+  if (t.trend == null && S.chart?.period === "month") return `<span class="text-mute" title="Todavía no hay un mes anterior completo con el que comparar">N/D</span>`;
   if (t.trend == null) return `<span class="text-mute" title="Sin historial previo en este navegador">N/D</span>`;
-  const since = isSpotify(S.chart?.source) ? " en el Top 200 respecto al día anterior" : S.chart?.trendSince ? ` desde ${fmtDate(S.chart.trendSince)}` : "";
+  const since = isSpotify(S.chart?.source) ? " en el Top 200 respecto " + { day: "al día anterior", week: "a la semana anterior", month: "al cálculo de la semana anterior" }[S.chart.period] : S.chart?.trendSince ? ` desde ${fmtDate(S.chart.trendSince)}` : "";
   if (t.trend === "new") return `<span class="text-accent font-semibold" title="No estaba en el ranking anterior${since}">Entra</span>`;
   if (t.trend > 0) return `<span class="text-emerald-400 font-semibold" title="Sube ${t.trend}${since}">▲ ${t.trend}</span>`;
   if (t.trend < 0) return `<span class="text-rose-400 font-semibold" title="Baja ${-t.trend}${since}">▼ ${-t.trend}</span>`;
@@ -412,18 +422,29 @@ function renderCountries() {
   for (const b of box.children) { const on = b.dataset.cc === S.cc; b.setAttribute("aria-pressed", on); for (const c of ["border-accent", "bg-raise"]) b.classList.toggle(c, on); for (const c of ["border-transparent", "bg-panel", "text-soft", "hover:bg-raise", "hover:text-fg"]) b.classList.toggle(c, !on); }
 }
 const netHelp = () => "El navegador no logra conectar con las portadas y el audio. Revisa la conexión y desactiva los bloqueadores de contenido para esta página.";
-const LATE = 4 * DAY;   // kworb.net publica con uno o dos días de retraso
+const day0 = (t, days) => fmtDay(t + days * DAY);
+/* Fechas que cubre un ranking semanal o mensual. */
+const span = c => {
+  const from = c.fetched + (1 - 7 * c.weeks) * DAY, month = t => new Date(t).getMonth();
+  return `del ${month(from) === month(c.fetched) ? new Date(from).getDate() : fmtDay(from)} al ${fmtDay(c.fetched)}`;
+};
 function renderStatus() {
   const c = S.chart, el = $("status"); let h = "";
   if (S.busy && !c) h = `Consultando el ranking de ${COUNTRIES[S.cc].name}…`;
   else if (c) {
-    const file = files[`${c.source === "apple" ? "apple" : "ranking"}/${c.cc}`];
-    if (isDaily(c.source)) h = `<span class="font-semibold text-fg">${c.source === "apple" ? "Apple Music" : "Spotify"}, ${fmtDay(c.fetched)}</span> · se actualiza solo cada día${S.busy ? " · comprobando…" : ""}<br>
+    const file = files[`${c.source === "apple" ? "apple" : PERIODS[c.period].dir}/${c.cc}`];
+    if (c.period !== "day") {
+      const month = c.period === "month", sum = "la suma de reproducciones";
+      h = `<span class="font-semibold text-fg">Spotify, ${span(c)}</span> · ${month ? `suma de ${plural(c.weeks, "semana", "semanas")}` : "ranking semanal oficial"}${S.busy ? " · comprobando…" : ""}<br>
+      ${COUNTRIES[c.cc].name}: ${showsLocal() ? `${c.tracks.length} canciones de artistas ${COUNTRIES[c.cc].adj}, ordenadas por ${month ? sum : "su puesto en el Top 200 semanal"}` : `canciones más escuchadas en Spotify ${month ? `según ${sum}` : "durante la semana"}`}.`;
+      if (month && c.weeks < MONTH_WEEKS) h += `<br><span class="text-amber-300">Mes incompleto: por ahora suma ${c.weeks} de ${MONTH_WEEKS} semanas. Estará completo con la semana que termina el ${day0(c.fetched, 7 * (MONTH_WEEKS - c.weeks))}.</span>`;
+    }
+    else if (isDaily(c.source)) h = `<span class="font-semibold text-fg">${c.source === "apple" ? "Apple Music" : "Spotify"}, ${fmtDay(c.fetched)}</span> · se actualiza solo cada día${S.busy ? " · comprobando…" : ""}<br>
       ${COUNTRIES[c.cc].name}: ${showsLocal() ? `${c.tracks.length} canciones de artistas ${COUNTRIES[c.cc].adj}, ordenadas por su puesto en el Top 200 nacional` : SOURCES[c.source].what}.`;
     else h = `<span class="font-semibold text-fg">${c.cached ? "Datos en caché" : "Datos recién consultados"}</span> · última actualización ${fmtDate(c.fetched)} (${ago(c.fetched)})${S.busy ? " · actualizando…" : ""}<br>
       ${COUNTRIES[c.cc].name}: ${SOURCES[c.source].what}.${c.source === "deezer" && COUNTRIES[c.cc].deezerWeak ? ' <span class="text-amber-300">Deezer tiene pocos oyentes aquí y su lista apenas refleja la música local.</span>' : ""}`;
     if (isDaily(c.source) && file?.stale) h += '<br><span class="text-amber-300">Sin conexión con los datos del día. Ves la última copia guardada en este navegador.</span>';
-    else if (isDaily(c.source) && Date.now() - c.fetched > LATE) h += `<br><span class="text-amber-300">La fuente lleva ${Math.floor((Date.now() - c.fetched) / DAY)} días sin publicar un ranking nuevo.</span>`;
+    else if (isDaily(c.source) && Date.now() - c.fetched > PERIODS[c.period].late * DAY) h += `<br><span class="text-amber-300">La fuente lleva ${Math.floor((Date.now() - c.fetched) / DAY)} días sin publicar un ranking nuevo.</span>`;
     if (net.blocked) h += `<br><span class="text-amber-300">${netHelp()}</span>`;
     else if (S.error) h += `<br><span class="text-amber-300">No se ha podido actualizar, se muestran los últimos datos guardados. ${esc(S.error.join(". "))}</span>`;
     else if (c.skipped?.length) h += `<br><span class="text-amber-300">Fuente alternativa: ${esc(c.skipped.join(". "))}</span>`;
@@ -431,8 +452,8 @@ function renderStatus() {
     if (S.notes.length && !net.blocked) h += `<br><span class="text-amber-300">${esc(S.notes.join(" "))}</span>`;
   }
   el.innerHTML = h;
-  $("source").innerHTML = `<option value="auto">Automática</option>` + COUNTRIES[S.cc].sources.map(k => `<option value="${k}">${SOURCES[k].name}</option>`).join("");
-  $("source").value = chosen();
+  $("source").innerHTML = `<option value="auto">Automática</option>` + sources().map(k => `<option value="${k}">${SOURCES[k].name}</option>`).join("");
+  $("source").value = chosen(); $("sourceBox").hidden = S.period !== "day";
   $("refresh").disabled = S.busy; $("refresh").textContent = S.busy ? "Actualizando…" : "Actualizar";
 }
 function topGenre() {
@@ -445,11 +466,12 @@ function renderStats() {
   const c = S.chart, g = c && topGenre(), wait = S.busy && !c ? "…" : "No disponible";
   const cell = (k, v, s) => `<div class="p-4 sm:p-5 min-w-0"><dt class="text-sm text-mute">${k}</dt><dd class="wide font-extrabold text-lg sm:text-xl mt-1 leading-tight break-words">${v}</dd><dd class="text-xs text-mute mt-1">${s || ""}</dd></div>`;
   $("stats").innerHTML = cell("País", COUNTRIES[S.cc].name, "Territorio " + S.cc.toUpperCase()) + cell("Canciones", c ? c.tracks.length : wait, c ? `${c.tracks.filter(t => t.preview || t.hasPreview).length} con vista previa` : "") +
-    cell("Género predominante", g ? esc(g.name) : wait, g ? `${g.n} de ${g.total} con género conocido` : "") + cell("Última actualización", c ? isDaily(c.source) ? fmtDay(c.fetched) : (Date.now() - c.fetched < DAY ? fmtTime(c.fetched) : fmtDate(c.fetched)) : wait, c ? isDaily(c.source) ? "Ranking diario" : (c.cached ? "Desde la caché, " : "") + ago(c.fetched) : "");
+    cell("Género predominante", g ? esc(g.name) : wait, g ? `${g.n} de ${g.total} con género conocido` : "") + cell(S.period === "day" ? "Última actualización" : "Datos hasta", c ? isDaily(c.source) ? fmtDay(c.fetched) : (Date.now() - c.fetched < DAY ? fmtTime(c.fetched) : fmtDate(c.fetched)) : wait, c ? isDaily(c.source) ? { day: "Ranking diario", week: "Ranking semanal", month: `Suma de ${plural(c.weeks, "semana", "semanas")}` }[c.period] : (c.cached ? "Desde la caché, " : "") + ago(c.fetched) : "");
 }
 const TOP = 5;
 const hasTop = () => S.chart && !isFiltered() && S.chart.tracks.length > TOP;
 function renderViews() {
+  setHTML($("periods"), Object.entries(PERIODS).map(([k, p]) => `<button data-period="${k}" aria-pressed="${k === S.period}" class="wide font-extrabold text-base sm:text-xl h-12 -mb-px border-b-4 cursor-pointer transition-colors ${k === S.period ? "border-accent text-fg" : "border-transparent text-mute hover:text-fg"}">${p.name}</button>`).join(""));
   const el = $("views"), on = COUNTRIES[S.cc].sources.includes("splocal"); el.hidden = !on; if (!on) return;
   const src = S.chart?.source, b = (v, label, act) => `<button data-src="${v}" aria-pressed="${act}" class="flex-1 rounded-full h-10 px-4 sm:px-5 text-sm font-semibold cursor-pointer whitespace-nowrap ${act ? "bg-accent text-ink" : "text-soft hover:text-fg"}">${label}</button>`;
   setHTML(el, b("auto", "Artistas " + COUNTRIES[S.cc].adj, src === "splocal") + b("spotify", "Top 50 general", src === "spotify"));
@@ -703,6 +725,7 @@ document.addEventListener("click", e => {
   const d = b.dataset;
   if (d.view) { S.view = d.view; renderNav(); renderLibrary(); loadRadar(); scrollTo({ top: 0 }); }
   else if (d.cc) { if (d.cc !== S.cc) { S.cc = d.cc; store.set("cc", S.cc); load(); loadRadar(); } }
+  else if (d.period) { if (d.period !== S.period) { S.period = d.period; S.chart = null; load(); } }
   else if (d.src) { S.src = d.src; store.set("src", S.src); S.chart = null; load(); }
   else if (d.origin || d.genre) { if (d.origin) S.origin = d.origin; else S.genre = d.genre; renderPodium(false); renderDiscover(); renderList(true); }
   else if (d.radar) { const k = d.radar; if (k === "week" || k === "day") RD.period = k; else if (k.startsWith("more:")) RD.more[k.slice(5)] = true; else RD[k] = !RD[k]; renderRadar(); }
@@ -735,7 +758,7 @@ $("origins").onclick = e => { if (e.target === e.currentTarget || e.target.close
 /* Al volver a la app se comprueba si ya hay un ranking más nuevo. */
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden || S.busy || !isDaily(S.chart?.source)) return;
-  const key = S.chart.source === "apple" ? "apple/" + S.cc : "ranking/" + S.cc, chart = S.chart, f = await dataFile(key).catch(() => null);
+  const key = S.chart.source === "apple" ? "apple/" + S.cc : `${PERIODS[S.chart.period].dir}/${S.cc}`, chart = S.chart, f = await dataFile(key).catch(() => null);
   if (f && chart === S.chart && Date.parse(f.dia ? f.dia + "T12:00:00" : f.updated) > chart.fetched) { await load(true); loadRadar(true); toast("Hay un ranking nuevo"); }
 });
 $("aboutBtn").onclick = () => $("about").showModal();
@@ -757,6 +780,7 @@ $("pPrev").innerHTML = svg(ICON.prev); $("pNext").innerHTML = svg(ICON.next); pa
 $("about").innerHTML = `<h2 class="wide font-extrabold text-xl">Fuentes de datos y limitaciones</h2>
   <div class="mt-4 grid gap-3 text-sm text-soft leading-relaxed">
   <p><strong class="text-fg">Los dos rankings de cada país.</strong> «Top 50 general» son las 50 canciones más escuchadas en Spotify. La vista de artistas locales recorre el Top 200 del mismo país y deja hasta 50 canciones de artistas cuyo origen está confirmado. En Perú el total no siempre llega a 50. Los datos vienen de kworb.net, que publica con uno o dos días de retraso, y un proceso automático los recoge cada día.</p>
+  <p><strong class="text-fg">Semanal y mensual.</strong> El semanal es el Top 200 que Spotify publica cada semana, de viernes a jueves. Spotify no publica un ranking mensual, así que el mensual se calcula aquí sumando las reproducciones de las cuatro últimas semanas. Una canción que quedó fuera del Top 200 de una semana no suma esa semana. Las semanas se guardan desde la del 18 al 24 de diciembre de 2026.</p>
   <p><strong class="text-fg">Radar.</strong> Usa el Top 200 completo. Las subidas son respecto al día anterior o, cuando hay historial suficiente, a siete días antes. El historial empieza el 25 de diciembre de 2026 y, en Indonesia, un día después.</p>
   <p><strong class="text-fg">iTunes.</strong> Se consulta en directo para todos los países menos Corea del Sur, y ordena por ventas, no por reproducciones.</p>
   <p><strong class="text-fg">Apple Music.</strong> Ordena por reproducciones y también se recoge cada día.</p>
