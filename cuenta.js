@@ -44,7 +44,7 @@ const Cuenta = (() => {
   function abrirSesion(d, email) {
     token = { valor: d.idToken, caduca: Date.now() + (+d.expiresIn - 60) * 1000 };
     sesion = { uid: d.localId, email, refresh: d.refreshToken, verificado: false };
-    store.set("sesion", sesion);
+    store.set("sesion", sesion); store.set("conCuenta", true);
   }
   function cerrarSesion() {
     sesion = null; token = { valor: "", caduca: 0 }; cola = {}; estado = "";
@@ -133,8 +133,8 @@ const Cuenta = (() => {
 
   /* ── Interfaz ── */
   const MODOS = {
-    entrar: { titulo: "Entrar", boton: "Entrar", pass: "current-password" },
-    crear: { titulo: "Crear cuenta", boton: "Crear cuenta", pass: "new-password", nota: "Tus canciones guardadas estarán en cualquier dispositivo donde entres. Las que ya tienes aquí se añaden a tu cuenta." },
+    entrar: { titulo: "Tu cuenta", nota: "Entra para ver aquí tu biblioteca.", boton: "Entrar", pass: "current-password" },
+    crear: { titulo: "Tu cuenta", boton: "Crear cuenta", pass: "new-password", nota: "Es opcional y gratis. Tus canciones guardadas estarán en cualquier dispositivo donde entres. Las que ya tienes aquí se añaden a tu cuenta." },
     recuperar: { titulo: "Recuperar la contraseña", boton: "Enviar correo", nota: "Te enviaremos un enlace para elegir otra." },
     borrar: { titulo: "Borrar la cuenta", boton: "Borrar mi cuenta", pass: "current-password", nota: "Se borran tu cuenta y la biblioteca guardada en la nube. No se puede deshacer. Las canciones se quedan solo en este navegador." },
   };
@@ -145,8 +145,11 @@ const Cuenta = (() => {
     $("cuPass").minLength = m === "crear" ? 8 : 0; $("cuPassAyuda").hidden = m !== "crear";
     $("cuEmail").readOnly = m === "borrar"; if (m === "borrar") $("cuEmail").value = sesion.email;
     $("cuPrivacidad").hidden = m !== "crear";
-    $("cuOtros").innerHTML = m === "entrar" ? '<button type="button" data-cuenta="crear" class="underline underline-offset-4 cursor-pointer">Crear cuenta</button><button type="button" data-cuenta="recuperar" class="underline underline-offset-4 cursor-pointer">He olvidado la contraseña</button>'
-      : m === "borrar" ? "" : '<button type="button" data-cuenta="entrar" class="underline underline-offset-4 cursor-pointer">Ya tengo cuenta</button>';
+    $("cuTabs").hidden = m === "recuperar" || m === "borrar";
+    for (const b of $("cuTabs").children) { const on = b.dataset.cuenta === m; b.setAttribute("aria-pressed", on); b.classList.toggle("bg-raise", on); b.classList.toggle("text-fg", on); b.classList.toggle("text-mute", !on); }
+    const enlace = (a, t) => `<button type="button" data-cuenta="${a}" class="underline underline-offset-4 cursor-pointer">${t}</button>`;
+    $("cuOtros").innerHTML = m === "entrar" ? enlace("recuperar", "He olvidado la contraseña") : m === "recuperar" ? enlace("entrar", "Volver") : "";
+    $("cuPanel").close();
     if (!$("cuDialogo").open) $("cuDialogo").showModal();
     $(m === "borrar" ? "cuPass" : "cuEmail").focus();
   }
@@ -164,7 +167,7 @@ const Cuenta = (() => {
         clearTimeout(espera); await turno;
         await pedir(documento(), { method: "DELETE", headers: await cabeceras() });
         await auth("delete", { idToken: d.idToken });
-        cerrarSesion(); toast("Tu cuenta y su biblioteca en la nube se han borrado");
+        cerrarSesion(); store.set("conCuenta", false); toast("Tu cuenta y su biblioteca en la nube se han borrado");
       } else {
         const d = await auth(modo === "crear" ? "signUp" : "signInWithPassword", { email, password, returnSecureToken: true });
         cola = {}; abrirSesion(d, d.email || email);
@@ -185,20 +188,23 @@ const Cuenta = (() => {
   async function reenviar() {
     try { await auth("sendOobCode", { requestType: "VERIFY_EMAIL", idToken: await idToken() }); toast("Correo enviado. Mira también en spam."); } catch (e) { toast(e.message); }
   }
+  const PERSONA = '<svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>';
   function pintar() {
     const el = $("cuenta"); el.hidden = !FIREBASE.apiKey; if (el.hidden) return;
-    el.innerHTML = !sesion ? `<div class="mr-auto min-w-0 basis-64 grow"><p class="font-semibold">Lleva tu biblioteca a cualquier dispositivo</p><p class="text-sm text-soft mt-1">Crea una cuenta gratis con tu correo. Es opcional.</p></div>
-        <div class="flex flex-wrap gap-2"><button class="btn bg-accent! text-ink!" data-cuenta="crear">Crear cuenta</button><button class="btn" data-cuenta="entrar">Entrar</button></div>`
-      : `<div class="mr-auto min-w-0 basis-64 grow"><p class="font-semibold break-words">${esc(sesion.email)}</p><p class="text-sm text-soft mt-1" role="status">${esc(estado || "Biblioteca sincronizada con tu cuenta")}</p>
-        ${sesion.verificado ? "" : '<p class="text-sm text-amber-300 mt-1">Confirma tu correo con el enlace que te enviamos. <button class="underline underline-offset-4 cursor-pointer" data-cuenta="reenviar">Enviar otra vez</button></p>'}</div>
-        <div class="flex flex-wrap gap-2"><button class="btn" data-cuenta="salir">Salir</button><button class="btn" data-cuenta="borrar">Borrar cuenta</button></div>`;
+    const aviso = sesion && estado && estado !== "Sincronizando…";
+    el.innerHTML = (sesion ? `<span class="grid place-items-center size-6 rounded-full bg-fg text-ink text-xs font-bold uppercase">${esc(sesion.email[0])}</span>` : PERSONA) + '<span class="max-sm:sr-only">Cuenta</span>' + (aviso ? '<span class="size-2 rounded-full bg-amber-300"></span>' : "");
+    el.setAttribute("aria-label", sesion ? `Tu cuenta: ${sesion.email}${aviso ? ", con cambios sin sincronizar" : ""}` : "Cuenta: entrar o crear una");
+    if (!sesion) { $("cuPanel").close(); return; }
+    $("cuPanelDatos").innerHTML = `<p class="font-semibold break-words">${esc(sesion.email)}</p><p class="text-sm ${aviso ? "text-amber-300" : "text-soft"}" role="status">${esc(estado || "Biblioteca sincronizada con tu cuenta")}</p>
+      ${sesion.verificado ? "" : '<p class="text-sm text-amber-300">Confirma tu correo con el enlace que te enviamos. <button class="underline underline-offset-4 cursor-pointer" data-cuenta="reenviar">Enviar otra vez</button></p>'}`;
   }
+  $("cuenta").addEventListener("click", () => sesion ? $("cuPanel").showModal() : abrir(store.get("conCuenta", false) ? "entrar" : "crear"));
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-cuenta]")?.dataset.cuenta; if (!a) return;
     if (a === "salir") salir(); else if (a === "reenviar") reenviar(); else if (a === "privacidad") $("privacidad").showModal(); else abrir(a);
   });
   $("cuForm").addEventListener("submit", enviar);
-  for (const id of ["cuDialogo", "privacidad"]) $(id).addEventListener("click", e => { if (e.target === e.currentTarget || e.target.closest("[data-close]")) $(id).close(); });
+  for (const id of ["cuDialogo", "cuPanel", "privacidad"]) $(id).addEventListener("click", e => { if (e.target === e.currentTarget || e.target.closest("[data-close]")) $(id).close(); });
   addEventListener("storage", e => {
     if (e.key === "jpr:cola") cola = store.get("cola", {});
     if (e.key === "jpr:sesion") { const s = store.get("sesion", null); if (s?.uid !== sesion?.uid) token = { valor: "", caduca: 0 }; sesion = s; estado = ""; pintar(); renderLibrary(); }

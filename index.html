@@ -66,8 +66,8 @@
 </head>
 <body class="font-sans antialiased">
 
-<header class="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-  <div class="flex items-center gap-3 mr-auto min-w-0">
+<header class="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-7 flex flex-wrap items-center gap-x-3 gap-y-4">
+  <div class="flex items-center gap-3 mr-auto min-w-0 max-sm:flex-1">
     <svg id="radar" viewBox="0 0 32 32" class="size-11 shrink-0 text-accent" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="7.5" opacity=".45"/>
       <g class="sweep"><path d="M16 16 25.900 6.100" stroke-width="2.500" stroke-linecap="round"/></g><circle cx="16" cy="16" r="2.200" fill="currentColor" stroke="none"/>
@@ -82,6 +82,7 @@
     <button data-view="radar" class="flex-1 rounded-full h-10 px-5 text-sm font-semibold cursor-pointer">Radar</button>
     <button data-view="library" class="flex-1 rounded-full h-10 px-3 sm:px-5 text-sm font-semibold cursor-pointer whitespace-nowrap">Mi biblioteca <span id="libCount" class="tabular-nums opacity-75"></span></button>
   </nav>
+  <button id="cuenta" class="inline-flex items-center justify-center gap-2 h-12 rounded-full bg-panel text-soft hover:text-fg text-sm font-semibold cursor-pointer transition-colors shrink-0 px-3.5 sm:px-5" aria-haspopup="dialog" hidden></button>
 </header>
 
 <main class="mx-auto max-w-6xl px-4 sm:px-6">
@@ -127,7 +128,6 @@
   <section id="viewLibrary" hidden>
     <h2 class="wide font-extrabold text-2xl sm:text-3xl mt-9">Mi biblioteca</h2>
     <p id="libNote" class="mt-2 text-sm text-soft"></p>
-    <div id="cuenta" class="mt-5 rounded-2xl bg-panel p-4 sm:p-5 flex flex-wrap items-center gap-x-6 gap-y-4" hidden></div>
     <input id="libQ" type="search" class="field w-full mt-5" placeholder="Buscar en tu biblioteca" aria-label="Buscar en tu biblioteca" autocomplete="off">
     <ul id="libList" class="mt-4 grid gap-1.5"></ul>
   </section>
@@ -173,14 +173,23 @@
 <dialog id="cuDialogo" class="m-auto w-[min(26rem,calc(100vw-2rem))] max-h-[90vh] rounded-2xl bg-panel text-fg p-6 sm:p-8" aria-labelledby="cuTitulo">
   <form id="cuForm" class="grid gap-4">
     <h2 id="cuTitulo" class="wide font-extrabold text-xl"></h2>
+    <div id="cuTabs" class="flex gap-1 rounded-full bg-ink p-1" role="group" aria-label="Entrar o crear una cuenta">
+      <button type="button" data-cuenta="crear" class="flex-1 rounded-full h-10 px-3 text-sm font-semibold cursor-pointer">Crear cuenta</button>
+      <button type="button" data-cuenta="entrar" class="flex-1 rounded-full h-10 px-3 text-sm font-semibold cursor-pointer">Ya tengo cuenta</button></div>
     <p id="cuNota" class="text-sm text-soft empty:hidden"></p>
     <label class="grid gap-1.5 text-sm text-soft">Correo electrónico<input id="cuEmail" type="email" required autocomplete="username" class="field w-full bg-ink!"></label>
     <label id="cuPassCaja" class="grid gap-1.5 text-sm text-soft">Contraseña<input id="cuPass" type="password" class="field w-full bg-ink!"><span id="cuPassAyuda" class="text-xs text-mute">Al menos 8 caracteres.</span></label>
     <p id="cuPrivacidad" class="text-xs text-mute">Guardamos tu correo y las canciones de tu biblioteca. <button type="button" data-cuenta="privacidad" class="underline underline-offset-4 cursor-pointer text-soft">Aviso de privacidad</button></p>
     <p id="cuError" class="text-sm text-amber-300 empty:hidden" role="alert"></p>
-    <div class="flex flex-wrap gap-2"><button id="cuEnviar" class="btn bg-accent! text-ink!"></button><button type="button" data-close class="btn">Cancelar</button></div>
+    <div class="flex flex-wrap gap-2"><button id="cuEnviar" class="btn bg-fg! text-ink!"></button><button type="button" data-close class="btn">Cancelar</button></div>
     <div id="cuOtros" class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-soft empty:hidden"></div>
   </form>
+</dialog>
+<dialog id="cuPanel" class="m-auto w-[min(26rem,calc(100vw-2rem))] max-h-[90vh] rounded-2xl bg-panel text-fg p-6 sm:p-8" aria-labelledby="cuPanelTitulo">
+  <h2 id="cuPanelTitulo" class="wide font-extrabold text-xl">Tu cuenta</h2>
+  <div id="cuPanelDatos" class="mt-4 grid gap-2"></div>
+  <div class="flex flex-wrap gap-2 mt-6"><button class="btn" data-cuenta="salir">Salir</button><button class="btn" data-close>Cerrar</button></div>
+  <button class="mt-6 text-sm text-mute underline underline-offset-4 cursor-pointer hover:text-fg" data-cuenta="borrar">Borrar la cuenta</button>
 </dialog>
 <dialog id="privacidad" class="m-auto w-[min(38rem,calc(100vw-2rem))] max-h-[85vh] rounded-2xl bg-panel text-fg p-6 sm:p-8" aria-labelledby="prTitulo">
   <h2 id="prTitulo" class="wide font-extrabold text-xl">Aviso de privacidad</h2>
@@ -189,7 +198,7 @@
     <p><strong class="text-fg">Con cuenta.</strong> Se guardan tu correo, tu biblioteca y los datos técnicos de acceso que registra el servicio, como las fechas de alta y de entrada. La contraseña la gestiona Firebase y quien mantiene la app no puede verla.</p>
     <p><strong class="text-fg">Para qué.</strong> Solo para que puedas entrar y ver tu biblioteca en otros dispositivos. No se usan para publicidad ni se venden.</p>
     <p><strong class="text-fg">Dónde.</strong> En Firebase, un servicio de Google. Quien mantiene la app puede ver los correos y las bibliotecas desde su panel de administración.</p>
-    <p><strong class="text-fg">Borrarlos.</strong> En «Mi biblioteca», pulsa «Borrar cuenta». Se eliminan la cuenta y la biblioteca en la nube.</p>
+    <p><strong class="text-fg">Borrarlos.</strong> Pulsa «Cuenta» y después «Borrar la cuenta». Se eliminan la cuenta y la biblioteca en la nube.</p>
     <p><strong class="text-fg">Otros servicios.</strong> Las portadas, el audio y las consultas en directo se piden a Apple, Deezer, Wikidata y MusicBrainz, que reciben tu dirección IP como cualquier web que visitas.</p></div>
   <button data-close class="btn mt-6">Cerrar</button>
 </dialog>
