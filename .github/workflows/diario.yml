@@ -2,7 +2,9 @@ name: Ranking diario
 
 on:
   schedule:
-    # kworb.net publica a distintas horas: se comprueba dos veces al día (hora UTC).
+    # kworb.net publica a distintas horas: se comprueba tres veces al día (hora UTC).
+    # Un día que no se recoja no se puede recuperar y faltaría en la suma del mes.
+    - cron: "29 5 * * *"
     - cron: "17 13 * * *"
     - cron: "43 21 * * *"
   push:

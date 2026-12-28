@@ -6,7 +6,7 @@ Cada ejecución:
   2. busca portada, álbum, género y audio de las canciones nuevas en iTunes y Deezer;
   3. busca el país de los artistas nuevos en MusicBrainz, por su identificador exacto de Spotify;
   4. guarda el ranking del día y el de la semana, el historial y la copia de Apple Music;
-  5. suma las últimas cuatro semanas para formar el ranking mensual.
+  5. anota las reproducciones del día y suma las de cada mes natural.
 
 Si una fuente falla, se conserva lo último que se guardó. Nunca se rellenan datos inventados.
 """
@@ -21,13 +21,13 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 PAISES = ["jp", "kr", "fi", "pe", "id", "ph"]
 DATOS = Path(__file__).resolve().parent.parent / "datos"
 DIAS_HISTORIAL = 60
-SEMANAS_HISTORIAL = 9
-SEMANAS_MES = 4
+DIAS_TOLERADOS = 2  # días que pueden faltar en un mes para comparar con él
 REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró
 PAUSA_ITUNES = 3.2        # iTunes admite unas 20 búsquedas por minuto
 AGENTE = "jpop-radar/2.0"
@@ -248,38 +248,47 @@ def fila(c, catalogo, **extra):
             **{k: v for k, v in catalogo.get(c["sp"], {}).items() if k != "visto" and v}}
 
 
-def sumar_mes(semanas):
-    """Suma las últimas semanas consecutivas, hasta cuatro. Una canción fuera del Top 200 de una semana no suma esa semana."""
-    dias = sorted(semanas, reverse=True)
-    usadas = dias[:1]
-    for d in dias[1:SEMANAS_MES]:
-        if (dt.date.fromisoformat(usadas[-1]) - dt.date.fromisoformat(d)).days != 7:
-            break
-        usadas.append(d)
+def anotar_dia(cc, dia, canciones):
+    """Guarda las reproducciones de un día. La fuente solo enseña el último, así que un día sin anotar se pierde."""
+    ruta = f"dias/{cc}/{dia[:7]}.json"
+    m = leer(ruta, {"dias": {}, "canciones": {}})
+    m["dias"][dia] = [[c["sp"], c["oyes"]] for c in canciones]
+    m["dias"] = dict(sorted(m["dias"].items()))
+    m["canciones"].update({c["sp"]: [c["titulo"], c["artistas"]] for c in canciones})
+    guardar(ruta, m)
+
+
+def sumar_mes(m):
+    """Suma las reproducciones de los días anotados. Un día fuera del Top 200 no suma."""
     suma = {}
-    for d in usadas:
-        for sp, titulo, artistas, oyes in semanas[d]:
-            c = suma.setdefault(sp, {"sp": sp, "titulo": titulo, "artistas": artistas, "oyes": 0, "semanas": 0})
-            c["oyes"] += oyes
-            c["semanas"] += 1
-    orden = sorted(suma.values(), key=lambda c: -c["oyes"])[:200]
-    return usadas, [{**c, "n": i} for i, c in enumerate(orden, 1)]
+    for lista in m["dias"].values():
+        for sp, oyes in lista:
+            suma[sp] = suma.get(sp, 0) + oyes
+    dias = Counter(sp for lista in m["dias"].values() for sp in {x[0] for x in lista})
+    orden = sorted(suma, key=lambda sp: -suma[sp])[:200]
+    return [{"n": n, "sp": sp, "titulo": m["canciones"][sp][0], "artistas": m["canciones"][sp][1], "oyes": suma[sp], "dias": dias[sp]}
+            for n, sp in enumerate(orden, 1)]
 
 
-def guardar_semana_y_mes(cc, r, catalogo, artistas, correcciones):
-    guardar(f"semanal/{cc}.json", {"dia": r["dia"], "tracks": [fila(c, catalogo, delta=c["cambio"], weeks=c["dias"], peak=c["mejor"]) for c in r["canciones"]]})
-    semanas = leer(f"semanas/{cc}.json", {})
-    semanas[r["dia"]] = [[c["sp"], c["titulo"], c["artistas"], c["oyes"]] for c in r["canciones"]]
-    semanas = dict(sorted(semanas.items())[-SEMANAS_HISTORIAL:])
-    guardar(f"semanas/{cc}.json", semanas)
-    usadas, canciones = sumar_mes(semanas)
-    # El movimiento se compara con el mes que terminaba una semana antes, si los dos están completos.
-    previas, antes = sumar_mes({d: s for d, s in semanas.items() if d < usadas[0]})
-    puesto = {c["sp"]: c["n"] for c in antes} if len(usadas) == len(previas) == SEMANAS_MES else None
-    for c in canciones:
-        c["origen"] = origen(c, artistas, correcciones)
-        c["cambio"] = None if puesto is None else puesto[c["sp"]] - c["n"] if c["sp"] in puesto else "new"
-    guardar(f"mensual/{cc}.json", {"dia": usadas[0], "semanas": len(usadas), "tracks": [fila(c, catalogo, delta=c["cambio"], weeks=c["semanas"]) for c in canciones]})
+def guardar_meses(cc, catalogo, artistas, correcciones):
+    """Escribe el mes más reciente en mensual/{cc}.json y el anterior en mensual/{cc}-{mes}.json, donde queda archivado."""
+    meses = sorted((r.stem for r in (DATOS / "dias" / cc).glob("*.json")), reverse=True)
+    for mes in meses[:2]:
+        m = leer(f"dias/{cc}/{mes}.json", None)
+        dias, canciones = list(m["dias"]), sumar_mes(m)
+        # El movimiento solo se calcula si el mes natural anterior está prácticamente entero.
+        previo = (dt.date.fromisoformat(mes + "-01") - dt.timedelta(days=1)).isoformat()
+        p = leer(f"dias/{cc}/{previo[:7]}.json", {"dias": {}})
+        puesto = {c["sp"]: c["n"] for c in sumar_mes(p)} if len(p["dias"]) >= int(previo[8:]) - DIAS_TOLERADOS else None
+        for c in canciones:
+            c["origen"] = origen(c, artistas, correcciones)
+            c["cambio"] = None if puesto is None else puesto[c["sp"]] - c["n"] if c["sp"] in puesto else "new"
+        dato = {"mes": mes, "desde": dias[0], "dia": dias[-1], "dias": len(dias),
+                "tracks": [fila(c, catalogo, delta=c["cambio"], days=c["dias"]) for c in canciones]}
+        if mes == meses[0]:
+            guardar(f"mensual/{cc}.json", {"meses": meses, **dato})
+        else:
+            guardar(f"mensual/{cc}-{mes}.json", dato)
 
 
 # ───────────── Programa ─────────────
@@ -295,6 +304,7 @@ def main():
         try:
             dia, canciones = leer_kworb(pedir(f"https://kworb.net/spotify/country/{cc}_daily.html"))
             rankings[cc] = {"dia": dia, "canciones": canciones}
+            anotar_dia(cc, dia, canciones)  # antes de las consultas lentas, para no perder el día
         except Exception as e:
             avisos.append(f"{cc}: ranking no actualizado ({e})")
         try:
@@ -336,8 +346,12 @@ def main():
 
     for cc, r in semanales.items():
         if r["dia"] >= leer(f"semanal/{cc}.json", {}).get("dia", ""):
-            guardar_semana_y_mes(cc, r, catalogo, artistas, correcciones)
+            guardar(f"semanal/{cc}.json", {"dia": r["dia"], "tracks": [
+                fila(c, catalogo, delta=c["cambio"], weeks=c["dias"], peak=c["mejor"]) for c in r["canciones"]]})
             print(f"{cc}: semana hasta el {r['dia']}, {sum(c['local'] for c in r['canciones'])} locales")
+
+    for cc in PAISES:
+        guardar_meses(cc, catalogo, artistas, correcciones)
 
     for a in avisos:
         print("::warning::" + a)

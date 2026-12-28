@@ -4,8 +4,8 @@ Rankings musicales de Japón, Corea del Sur, Finlandia, Perú, Indonesia y Filip
 
 - **`index.html` y `app.js`**: la app. No necesita servidor ni claves.
 - **`scripts/actualizar.py`**: recoge los datos. Solo usa Python estándar.
-- **`.github/workflows/diario.yml`**: ejecuta el script dos veces al día y publica la web en GitHub Pages.
-- **`datos/`**: lo que lee la app. `ranking` es el último Top 200 diario, `semanal` el último semanal, `semanas` las semanas guardadas y `mensual` la suma de las cuatro últimas, `historial` las posiciones de los últimos 60 días y `apple` el ranking de Apple Music.
+- **`.github/workflows/diario.yml`**: ejecuta el script tres veces al día y publica la web en GitHub Pages.
+- **`datos/`**: lo que lee la app. `ranking` es el último Top 200 diario, `semanal` el último semanal, `dias` las reproducciones de cada día, `mensual` la suma de cada mes natural, `historial` las posiciones de los últimos 60 días y `apple` el ranking de Apple Music.
 
 ## Fuentes
 
