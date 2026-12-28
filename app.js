@@ -40,6 +40,14 @@ const GENRES = [
     text: /navidad|navideñ|villancico|christmas|クリスマス|크리스마스|joulu/i },
 ];
 
+/* Subgéneros de metal. Casi no entran en el Top 200, así que tienen su propia lista: las canciones más populares
+   en Deezer de los artistas que MusicBrainz clasifica en cada uno (datos/generos). */
+const SUBGENRES = [
+  { id: "power-metal", label: "Power Metal" },
+  { id: "gothic-metal", label: "Gothic Metal" },
+  { id: "symphonic-metal", label: "Symphonic Metal" },
+];
+
 const SOURCES = {
   itunes: { name: "iTunes", what: "canciones más compradas en iTunes" },
   apple:  { name: "Apple Music", what: "canciones más reproducidas en Apple Music" },
@@ -179,7 +187,7 @@ async function dataFile(name, force) {
   try {
     const data = await getJSON(`datos/${name}.json`, 15000);
     files[name] = { data, t: Date.now(), stale: false };
-    if (!/^(historial|semanal|mensual)/.test(name)) store.set("file:" + name, data);
+    if (!/^(historial|semanal|mensual|generos)/.test(name)) store.set("file:" + name, data);
     return data;
   } catch (e) {
     const old = m?.data || store.get("file:" + name, null);
@@ -209,13 +217,15 @@ async function ranking(cc, period = "day") {
   const months = f.meses;
   if (period === "month" && S.month !== f.mes && months.includes(S.month)) f = await dataFile(`mensual/${cc}-${S.month}`);
   learnIds(f.tracks);
-  return { day: f.dia, period, month: f.mes && { id: f.mes, all: months, from: f.desde, days: f.dias }, fetched: Date.parse(f.dia + "T12:00:00"), tracks: f.tracks.map(t => ({
+  return { day: f.dia, period, month: f.mes && { id: f.mes, all: months, from: f.desde, days: f.dias }, fetched: Date.parse(f.dia + "T12:00:00"), tracks: f.tracks.map(fromData) };
+}
+/* Canción tal como la guarda el proceso diario, con los campos que usa la app. */
+const fromData = t => ({
     id: t.apple ? "a" + t.apple : t.id ? "d" + t.id : "s" + t.sp, sp: t.sp, spArtist: t.artists[0], appleId: t.apple || "", deezerId: t.id || "", rank: t.nat, nat: t.nat,
     title: t.title, artist: t.artists.map(a => a[1]).join(", "), dzArtistId: t.aid || "", dzAlbumId: t.alb || 0, album: t.album || "",
     cover: t.apple ? art(t.cover, 400) : https(t.cover), url: https(t.url), preview: https(t.preview), hasPreview: !!(t.prev || t.preview), release: t.release || "", looked: true,
     delta: t.delta, days: t.days, peak: t.peak, streams: t.streams, origin: originOf(t.artists[0][0], t.origin), originSrc: "MusicBrainz",
-    genreIds: (t.genres || []).map(g => g[0]), genreNames: t.primary ? [t.primary] : (t.genres || []).map(g => g[1]), primary: t.primary || t.genres?.[0]?.[1] || "" })) };
-}
+    genreIds: (t.genres || []).map(g => g[0]), genreNames: t.primary ? [t.primary] : (t.genres || []).map(g => g[1]), primary: t.primary || t.genres?.[0]?.[1] || "" });
 
 /* Correcciones de origen hechas a mano en este navegador. Mandan sobre los datos publicados. */
 let fixes = store.get("originfix", {});
@@ -414,7 +424,7 @@ function row(t, i, animate, lib, signal) {
   const on = playing(t), wait = S.enriching && !t.looked;
   const genre = genreLabel(t), album = t.album || (wait && !lib ? "" : "Álbum no disponible"), og = originText(t);
   return `<li data-id="${esc(t.id)}" style="--i:${i}" class="row ${on ? "on" : ""} ${animate ? "rise" : ""} rounded-xl bg-panel hover:bg-raise transition-colors cursor-pointer p-2 sm:p-2.5 grid items-center gap-x-3 ${lib ? "grid-cols-[3.5rem_minmax(0,1fr)_auto]" : "grid-cols-[2.25rem_3.5rem_minmax(0,1fr)_auto] sm:grid-cols-[3.25rem_4rem_minmax(0,1fr)_auto]"}">
-    ${lib ? "" : `<div class="text-center tabular-nums"><div class="wide font-extrabold text-lg sm:text-xl leading-tight">${t.rank}</div><div class="text-[11px] leading-tight">${t.places ? flag(t.cc, "w-5 mx-auto mt-1") : trendHTML(t)}</div></div>`}
+    ${lib ? "" : `<div class="text-center tabular-nums"><div class="wide font-extrabold text-lg sm:text-xl leading-tight">${t.rank}</div><div class="text-[11px] leading-tight">${t.places ? flag(t.cc, "w-5 mx-auto mt-1") : t.sub ? "" : trendHTML(t)}</div></div>`}
     <div class="relative">${img(t, "w-full aspect-square rounded-md")}</div>
     <div class="min-w-0 md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-4 md:items-center">
       <div class="min-w-0"><p class="font-semibold truncate" title="${esc(t.title)}">${infoBtn(t)}</p>
@@ -584,14 +594,14 @@ function pickCountry(cc) {
 function readRoute() {
   const [a, b] = location.hash.slice(1).split("/");
   if (Object.hasOwn(COUNTRIES, a)) { S.view = Object.keys(PATHS).find(k => PATHS[k] === b) || "chart"; if (a !== S.cc || !S.known) pickCountry(a); }
-  else if (a === "genero" && GENRES.some(g => g.id === b)) { if (b !== S.gid) W.more = false; S.view = "genre"; S.gid = b; }
+  else if (a === "genero" && [...GENRES, ...SUBGENRES].some(g => g.id === b)) { if (b !== S.gid) W.more = false; S.view = "genre"; S.gid = b; }
   else S.view = a === "biblioteca" ? "library" : "home";
 }
 function showView() { renderNav(); renderLibrary(); linkLibrary(); loadRadar(); loadWorld(); scrollTo({ top: 0 }); }
 
 /* ───────────── Inicio y géneros ─────────────
    Reúnen el Top 200 diario de los seis países. */
-const W = { by: {}, failed: 0, busy: false, cc: "all", more: false, list: [] };
+const W = { by: {}, subs: {}, failed: 0, busy: false, cc: "all", more: false, list: [] };
 const GENRE_SHOW = 50;
 const loadingWorld = () => W.busy ? Object.keys(W.by).length < Object.keys(COUNTRIES).length : !Object.keys(W.by).length && !W.failed;
 async function loadWorld() {
@@ -602,7 +612,9 @@ async function loadWorld() {
   await Promise.all(Object.keys(COUNTRIES).map(async cc => {
     try { const r = await ranking(cc); W.by[cc] = { day: r.fetched, tracks: r.tracks.map(t => ({ ...t, cc, cats: categories(t) })) }; } catch { failed++; }
     if (S.view === "home") renderHome();
-  }));
+  }).concat(SUBGENRES.map(async g => {
+    try { const f = await dataFile("generos/" + g.id); W.subs[g.id] = { day: Date.parse(f.dia + "T12:00:00"), artists: f.artistas, tracks: f.tracks.map(t => ({ ...fromData(t), sub: g.id })) }; } catch (e) { console.warn(g.id, e); }
+  })));
   W.busy = false; W.failed = failed; renderHome(); renderGenre();
 }
 /* Une las canciones repetidas entre países. Cada una queda con su mejor puesto y la lista de países donde suena. */
@@ -624,14 +636,42 @@ function renderHome() {
   $("homeDay").textContent = `Cada país, con su número 1 en Spotify${days.length ? ` ${new Set(days).size === 1 ? "del " + fmtDay(days[0]) : "más reciente"}` : ""}.`;
   if (wait) { $("homeGenres").innerHTML = '<div class="sk rounded-2xl h-24"></div>'.repeat(8); return; }
   const all = worldTracks(), none = all.filter(t => !t.cats.size).length;
-  $("homeGenreNote").textContent = `Las canciones de los seis países, juntas.${none ? ` ${none} de las ${all.length} no aparecen porque su género no se conoce o es demasiado general.` : ""}${W.failed ? ` Falta${W.failed > 1 ? "n" : ""} ${plural(W.failed, "país", "países")} por un fallo de conexión.` : ""}`;
-  paintHTML($("homeGenres"), GENRES.map(g => ({ g, l: all.filter(t => t.cats.has(g.id)) })).filter(x => x.l.length).sort((a, b) => b.l.length - a.l.length).map(({ g, l }) => `
+  $("homeGenreNote").textContent = `Las canciones de los seis países, juntas.${none ? ` ${none} de las ${all.length} no aparecen porque su género no se conoce o es demasiado general.` : ""} Los subgéneros de metal salen de la popularidad en Deezer.${W.failed ? ` Falta${W.failed > 1 ? "n" : ""} ${plural(W.failed, "país", "países")} por un fallo de conexión.` : ""}`;
+  const cards = GENRES.map(g => ({ g, l: all.filter(t => t.cats.has(g.id)) })).filter(x => x.l.length).sort((a, b) => b.l.length - a.l.length).concat(SUBGENRES.filter(g => W.subs[g.id]).map(g => ({ g, l: W.subs[g.id].tracks })));
+  paintHTML($("homeGenres"), cards.map(({ g, l }) => { const c = l.find(t => t.cover); return `
     <a href="#genero/${g.id}" class="flex items-center justify-between gap-2 rounded-2xl bg-panel hover:bg-raise transition-colors p-3.5 sm:p-4 min-h-24 min-w-0">
       <span class="min-w-0"><span class="block font-bold leading-snug">${esc(g.label)}</span><span class="block text-sm text-soft mt-1">${plural(l.length, "canción", "canciones")}</span></span>
-      ${l.find(t => t.cover) ? img(l.find(t => t.cover), "size-14 rounded-lg shrink-0 max-[359px]:hidden", true) : ""}</a>`).join(""));
+      ${c ? img(c, "size-14 rounded-lg shrink-0 max-[359px]:hidden", true) : ""}</a>`; }).join(""));
+}
+const genreTab = (g, n) => `<button class="chip shrink-0" data-gid="${g.id}" aria-pressed="${g.id === S.gid}">${esc(g.label)}<small>${n}</small></button>`;
+const countryTab = (cc, label, n) => `<button class="chip shrink-0 disabled:opacity-40 disabled:pointer-events-none" data-gcc="${cc}" aria-pressed="${cc === W.cc}" ${n ? "" : "disabled"}>${cc === "all" ? "" : flag(cc, "w-4")}${label}<small>${n}</small></button>`;
+const moreBtn = n => n > W.list.length ? `<button class="btn mt-4" data-act="moreGenre">Ver las ${n} canciones</button>` : "";
+/* Pestañas de todos los géneros. Al entrar se deja a la vista la elegida. */
+function renderGenreTabs(all) {
+  const tabs = $("genreTabs");
+  setHTML(tabs, GENRES.map(x => [x, all.filter(t => t.cats.has(x.id)).length]).filter(([x, n]) => n || x.id === S.gid).concat(SUBGENRES.filter(x => W.subs[x.id]).map(x => [x, W.subs[x.id].tracks.length])).map(x => genreTab(...x)).join(""));
+  const on = tabs.querySelector('[aria-pressed="true"]');
+  if (on && W.shown !== S.gid) { tabs.scrollLeft += on.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 16; W.shown = S.gid; }
+}
+function renderSubgenre(g) {
+  const D = W.subs[g.id], of = cc => D.tracks.filter(t => t.origin.includes(cc.toUpperCase()));
+  $("genreTitle").textContent = g.label; W.list = [];
+  if (!D) {
+    for (const id of ["genreCountries", "genreNote"]) $(id).innerHTML = "";
+    $("genreBody").innerHTML = W.busy ? '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>" : '<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se ha podido cargar esta lista</p><p class="text-sm text-soft mt-1">Revisa la conexión y vuelve a entrar.</p></div>';
+    return;
+  }
+  renderGenreTabs(worldTracks());
+  if (W.cc !== "all" && !of(W.cc).length) W.cc = "all";
+  const full = W.cc === "all" ? D.tracks : of(W.cc);
+  W.list = W.more ? full : full.slice(0, GENRE_SHOW);
+  $("genreNote").textContent = `Las canciones más populares en Deezer de ${D.artists} artistas que MusicBrainz clasifica como ${g.label}, a ${fmtDay(D.day)}. Es una lista mundial, con tres canciones por artista como máximo: no mide lo que suena en cada país.`;
+  setHTML($("genreCountries"), countryTab("all", "Todos los artistas", D.tracks.length) + Object.entries(COUNTRIES).map(([cc, C]) => countryTab(cc, "Artistas " + C.adj, of(cc).length)).join(""));
+  paintHTML($("genreBody"), `<ol data-section="genre" class="grid gap-1.5">${W.list.map((t, i) => row(t, i, false, false, esc(originText(t) || "Origen sin confirmar"))).join("")}</ol>${moreBtn(full.length)}`);
 }
 function renderGenre() {
   if (S.view !== "genre") return;
+  const sub = SUBGENRES.find(x => x.id === S.gid); if (sub) return renderSubgenre(sub);
   const g = GENRES.find(x => x.id === S.gid), ccs = Object.keys(W.by), wait = loadingWorld();
   $("genreTitle").textContent = g.label;
   if (wait || !ccs.length) {
@@ -645,11 +685,10 @@ function renderGenre() {
   const full = W.cc === "all" ? mine : mine.filter(t => t.places.some(p => p.cc === W.cc)).map(t => ({ ...t.places.find(p => p.cc === W.cc), places: t.places })).sort((a, b) => a.nat - b.nat);
   W.list = W.more ? full : full.slice(0, GENRE_SHOW);
   $("genreNote").textContent = (W.cc === "all" ? "Canciones del Top 200 diario de Spotify de los seis países, ordenadas por su mejor puesto en cualquiera de ellos." : `Canciones del Top 200 diario de Spotify en ${COUNTRIES[W.cc].name}, ordenadas por su puesto.`) + (W.failed ? ` No se ha podido leer ${plural(W.failed, "país", "países")}.` : "");
-  setHTML($("genreTabs"), GENRES.map(x => [x, all.filter(t => t.cats.has(x.id)).length]).filter(([x, n]) => n || x.id === g.id).map(([x, n]) => `<button class="chip shrink-0" data-gid="${x.id}" aria-pressed="${x.id === g.id}">${esc(x.label)}<small>${n}</small></button>`).join(""));
-  if (W.shown !== S.gid) { const tabs = $("genreTabs"), on = tabs.querySelector('[aria-pressed="true"]'); tabs.scrollLeft += on.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 16; W.shown = S.gid; }
-  setHTML($("genreCountries"), [["all", "Todos los países", mine.length], ...ccs.sort((a, b) => Object.keys(COUNTRIES).indexOf(a) - Object.keys(COUNTRIES).indexOf(b)).map(cc => [cc, COUNTRIES[cc].name, mine.filter(t => t.places.some(p => p.cc === cc)).length])].map(([cc, label, n]) => `<button class="chip shrink-0 disabled:opacity-40 disabled:pointer-events-none" data-gcc="${cc}" aria-pressed="${cc === W.cc}" ${n ? "" : "disabled"}>${cc === "all" ? "" : flag(cc, "w-4")}${label}<small>${n}</small></button>`).join(""));
+  renderGenreTabs(all);
+  setHTML($("genreCountries"), [["all", "Todos los países", mine.length], ...ccs.sort((a, b) => Object.keys(COUNTRIES).indexOf(a) - Object.keys(COUNTRIES).indexOf(b)).map(cc => [cc, COUNTRIES[cc].name, mine.filter(t => t.places.some(p => p.cc === cc)).length])].map(x => countryTab(...x)).join(""));
   const where = t => [t, ...t.places.filter(p => p.cc !== t.cc)].map((p, i) => i ? `n.º ${p.nat} en ${COUNTRIES[p.cc].name}` : `<span class="text-fg font-semibold">N.º ${p.nat} en ${COUNTRIES[p.cc].name}</span>`), few = l => l.slice(0, 3).join(" · ") + (l.length > 3 ? ` y ${l.length - 3} más` : "");
-  paintHTML($("genreBody"), full.length ? `<ol data-section="genre" class="grid gap-1.5">${W.list.map((t, i) => row(t, i, false, false, few(where(t)))).join("")}</ol>${full.length > W.list.length ? `<button class="btn mt-4" data-act="moreGenre">Ver las ${full.length} canciones</button>` : ""}` : `<div class="rounded-2xl bg-panel p-6"><p class="font-bold">Hoy no hay canciones de este género en los rankings</p><p class="text-sm text-soft mt-1">Elige otro género.</p></div>`);
+  paintHTML($("genreBody"), full.length ? `<ol data-section="genre" class="grid gap-1.5">${W.list.map((t, i) => row(t, i, false, false, few(where(t)))).join("")}</ol>${moreBtn(full.length)}` : `<div class="rounded-2xl bg-panel p-6"><p class="font-bold">Hoy no hay canciones de este género en los rankings</p><p class="text-sm text-soft mt-1">Elige otro género.</p></div>`);
 }
 
 /* ───────────── Novedades ─────────────
@@ -816,6 +855,7 @@ const noon = d => Date.parse(d + "T12:00:00");
 async function openSong(t, cc, queue) {
   Object.assign(SG, { t, cc, queue, data: null }); const req = ++SG.req;
   renderSong(); if (!$("song").open) $("song").showModal(); $("song").scrollTop = 0;
+  if (t.sub) return;
   const [day, week, month, hist] = await Promise.all([ranking(cc), ranking(cc, "week"), ranking(cc, "month"), dataFile("historial/" + cc)].map(p => p.catch(() => null)));
   if (req !== SG.req) return;
   const id = spId(t), find = r => r && id ? r.tracks.find(x => x.sp === id) : null;
@@ -841,7 +881,8 @@ function renderSong() {
   const about = [t.album, releaseText(t) ? `Lanzamiento: ${monthName(t.release.slice(0, 7))}` : ""].filter(Boolean).join(" · "), kind = [genreLabel(t), originText(t)].filter(Boolean).join(" · ");
   const seen = D?.hist.filter(p => p.rank) || [], last = seen.at(-1);
   let h = "";
-  if (!D) h = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">' + '<div class="sk rounded-xl h-24"></div>'.repeat(4) + '</div><div class="sk rounded-xl h-48 mt-6"></div>';
+  if (t.sub) h = `<dl class="grid grid-cols-2 gap-2 mt-5">${cell("Puesto en la lista", "N.º " + t.nat, "De " + SUBGENRES.find(g => g.id === t.sub).label)}${cell("País del artista", esc(originText(t)) || "Sin confirmar", "Según MusicBrainz")}</dl><p class="mt-4 text-sm text-soft">La lista ordena por popularidad en Deezer en todo el mundo. No hay historial de puestos para estas canciones.</p>`;
+  else if (!D) h = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">' + '<div class="sk rounded-xl h-24"></div>'.repeat(4) + '</div><div class="sk rounded-xl h-48 mt-6"></div>';
   else {
     const n = D.now, out = "No disponible";
     if (n) h += `<dl class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">${cell("Puesto actual", "N.º " + n.nat, songMove(n.delta))}${cell("Mejor puesto", n.peak ? "N.º " + n.peak : out, n.peak === n.nat ? "Lo tiene ahora" : "En el ranking diario")}${cell("En el Top 200", plural(n.days, "día", "días"), "En total")}${cell("Reproducciones", num(n.streams), "El " + fmtDay(D.day.fetched))}</dl>`;
@@ -858,7 +899,7 @@ function renderSong() {
       <div class="min-w-0 flex-1"><h2 id="sgTitle" class="font-extrabold text-xl sm:text-2xl leading-tight break-words">${esc(t.title)}</h2><p class="text-soft mt-1 break-words">${esc(t.artist)}</p>
         <p class="text-xs text-mute mt-1.5">${esc(about)}</p><p class="text-xs text-mute mt-0.5">${esc(kind)}</p></div>
       <button data-close class="ico -mr-2 -mt-2" aria-label="Cerrar la ficha" title="Cerrar">${svg('<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>')}</button></div>
-    <div class="flex items-center gap-1 mt-4">${playBtn(t, "inline-grid place-items-center size-11 rounded-full bg-accent text-ink cursor-pointer shrink-0 mr-1")}${actions(t)}<span class="ml-auto text-sm text-mute text-right">Spotify, ${C.name}</span></div>${h}</div>`);
+    <div class="flex items-center gap-1 mt-4">${playBtn(t, "inline-grid place-items-center size-11 rounded-full bg-accent text-ink cursor-pointer shrink-0 mr-1")}${actions(t)}<span class="ml-auto text-sm text-mute text-right">${t.sub ? "Deezer" : "Spotify, " + C.name}</span></div>${h}</div>`);
   drawSong();
   if (f) body.querySelector(`[data-act="${f}"]`)?.focus({ preventScroll: true });
 }
@@ -1024,7 +1065,7 @@ $("about").innerHTML = `<h2 class="wide font-extrabold text-xl">Fuentes de datos
   <div class="mt-4 grid gap-3 text-sm text-soft leading-relaxed">
   <p><strong class="text-fg">Los dos rankings de cada país.</strong> «Top 50 general» son las 50 canciones más escuchadas en Spotify. La vista de artistas locales recorre el Top 200 del mismo país y deja hasta 50 canciones de artistas cuyo origen está confirmado. En Perú el total no siempre llega a 50. Los datos vienen de kworb.net, que publica con uno o dos días de retraso, y un proceso automático los recoge cada día.</p>
   <p><strong class="text-fg">Semanal y mensual.</strong> El semanal es el Top 200 que Spotify publica cada semana, de viernes a jueves. Spotify no publica un ranking mensual, así que el mensual se calcula aquí sumando las reproducciones de cada día del mes natural. Los días en que una canción queda fuera del Top 200 no suman. Los días se guardan desde el 25 de diciembre de 2026 (desde el 26 en Indonesia y Filipinas), así que enero de 2027 es el primer mes que puede estar completo. Los meses cerrados quedan disponibles para consultarlos.</p>
-  <p><strong class="text-fg">Géneros en el inicio.</strong> Reúnen el Top 200 diario de los seis países. Una canción puede estar en varios géneros. El orden es el mejor puesto que tiene en cualquiera de los países, no su número total de reproducciones.</p>
+  <p><strong class="text-fg">Géneros en el inicio.</strong> Reúnen el Top 200 diario de los seis países. Una canción puede estar en varios géneros. El orden es el mejor puesto que tiene en cualquiera de los países, no su número total de reproducciones. Power Metal, Gothic Metal y Symphonic Metal casi no entran en el Top 200, así que su lista es otra: las canciones más populares en Deezer, en todo el mundo, de los artistas que la comunidad de MusicBrainz clasifica en cada subgénero.</p>
   <p><strong class="text-fg">Novedades.</strong> Son las canciones del Top 200 diario lanzadas en los últimos 90 días, según la fecha de Apple o Deezer. Si una canción ya estaba en las listas antes de esa fecha, la fecha es de una reedición o de un álbum posterior, así que no se muestra.</p>
   <p><strong class="text-fg">Radar.</strong> Usa el Top 200 completo. Las subidas son respecto al día anterior o, cuando hay historial suficiente, a siete días antes. El historial empieza el 25 de diciembre de 2026 y, en Indonesia, un día después.</p>
   <p><strong class="text-fg">iTunes.</strong> Se consulta en directo para todos los países menos Corea del Sur, y ordena por ventas, no por reproducciones.</p>

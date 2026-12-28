@@ -51,7 +51,7 @@ jobs:
           # El número de versión evita que el navegador mezcle archivos nuevos y antiguos.
           sed -i -E "s/src=\"(app|cuenta)\.js\"/src=\"\1.js?v=${GITHUB_RUN_ID}\"/" web/index.html
           mkdir web/datos
-          cp -r datos/ranking datos/semanal datos/mensual datos/historial datos/apple datos/origenes.json web/datos/
+          cp -r datos/ranking datos/semanal datos/mensual datos/generos datos/historial datos/apple datos/origenes.json web/datos/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web

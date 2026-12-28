@@ -6,7 +6,8 @@ Cada ejecución:
   2. busca portada, álbum, género y audio de las canciones nuevas en iTunes y Deezer;
   3. busca el país de los artistas nuevos en MusicBrainz, por su identificador exacto de Spotify;
   4. guarda el ranking del día y el de la semana, el historial y la copia de Apple Music;
-  5. anota las reproducciones del día y suma las de cada mes natural.
+  5. pide a Deezer las canciones más populares de los subgéneros de metal;
+  6. anota las reproducciones del día y suma las de cada mes natural.
 
 Si una fuente falla, se conserva lo último que se guardó. Nunca se rellenan datos inventados.
 """
@@ -29,6 +30,8 @@ DATOS = Path(__file__).resolve().parent.parent / "datos"
 DIAS_HISTORIAL = 60
 DIAS_TOLERADOS = 2  # días que pueden faltar en un mes para comparar con él
 DIAS_MARGEN = 2     # diferencia admitida entre el lanzamiento y la primera aparición en una lista
+SUBGENEROS = {"power-metal": "power metal", "gothic-metal": "gothic metal", "symphonic-metal": "symphonic metal"}
+POR_ARTISTA = 3           # canciones de cada artista en la lista de un subgénero
 REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró
 PAUSA_ITUNES = 3.2        # iTunes admite unas 20 búsquedas por minuto
 AGENTE = "jpop-radar/2.0"
@@ -313,6 +316,33 @@ def guardar_meses(cc, catalogo, artistas, correcciones):
             guardar(f"mensual/{cc}-{mes}.json", dato)
 
 
+# ───────────── 6. Subgéneros ─────────────
+def actualizar_subgenero(clave, elegidos):
+    """Ordena por popularidad en Deezer las canciones de los artistas elegidos en subgeneros.json."""
+    canciones, fallos = [], 0
+    for a in elegidos:
+        try:
+            top = deezer(f"artist/{a['deezer']}/top?limit=15").get("data", [])
+        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError):
+            fallos += 1
+            continue
+        vistos = set()
+        for y in top:
+            # Solo canciones suyas como artista principal, sin repetir versiones de la misma.
+            if y["artist"]["id"] != a["deezer"] or base(y["title"]) in vistos or len(vistos) == POR_ARTISTA:
+                continue
+            vistos.add(base(y["title"]))
+            canciones.append({"id": str(y["id"]), "title": y["title"], "artists": [[a["mbid"], a["nombre"]]], "rank": y["rank"], "origin": a["paises"],
+                              "aid": str(a["deezer"]), "album": y["album"]["title"], "alb": y["album"]["id"], "genres": [[464, "Metal"]],
+                              "cover": (y["album"].get("cover_big") or "").replace("500x500", "400x400"), "prev": int(bool(y.get("preview")))})
+    if fallos > len(elegidos) / 5 or not canciones:
+        raise ValueError(f"Deezer no respondió para {fallos} de {len(elegidos)} artistas")
+    canciones.sort(key=lambda c: -c["rank"])
+    guardar(f"generos/{clave}.json", {"dia": dt.date.today().isoformat(), "artistas": len(elegidos),
+                                      "tracks": [{"nat": n, **c} for n, c in enumerate(canciones, 1)]})
+    print(f"{clave}: {len(canciones)} canciones de {len(elegidos) - fallos} artistas")
+
+
 # ───────────── Programa ─────────────
 def main():
     p = argparse.ArgumentParser(description="Actualiza los datos de J-POP RADAR")
@@ -375,6 +405,12 @@ def main():
 
     for cc in PAISES:
         guardar_meses(cc, catalogo, artistas, correcciones)
+
+    for clave, elegidos in leer("subgeneros.json", {}).items():
+        try:
+            actualizar_subgenero(clave, elegidos)
+        except Exception as e:
+            avisos.append(f"{clave}: subgénero no actualizado ({e})")
 
     for a in avisos:
         print("::warning::" + a)
