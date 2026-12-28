@@ -46,6 +46,9 @@ jobs:
         run: |
           mkdir web
           cp -r index.html app.js manifest.webmanifest iconos web/
+          # El número de versión evita que el navegador siga usando un app.js antiguo.
+          sed -i "s/src=\"app.js\"/src=\"app.js?v=${GITHUB_RUN_ID}\"/" web/index.html
+          grep -q "app.js?v=" web/index.html
           mkdir web/datos
           cp -r datos/ranking datos/historial datos/apple datos/origenes.json web/datos/
       - uses: actions/upload-pages-artifact@v5
