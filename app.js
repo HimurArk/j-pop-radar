@@ -292,6 +292,9 @@ function applyTrend(chart) {
 
 /* ───────────── Estado ───────────── */
 const S = { cc: store.get("cc", "jp"), src: store.get("src", "auto"), view: "chart", chart: null, busy: false, enriching: false, error: null, notes: [], origin: "all", genre: "all", q: "", scope: "all", sort: "asc", libQ: "", req: 0 };
+/* Un enlace como «#fi» abre directamente ese país. */
+const linked = location.hash.slice(1);
+if (Object.hasOwn(COUNTRIES, linked)) { S.cc = linked; store.set("cc", linked); history.replaceState(null, "", location.pathname + location.search); }
 if (!COUNTRIES[S.cc]) S.cc = "jp";
 if (S.src !== "auto" && !SOURCES[S.src]) S.src = "auto";
 let library = store.get("library", []);
@@ -399,6 +402,7 @@ function render(animate) { renderNav(); renderCountries(); renderStatus(); rende
 function renderNav() {
   document.querySelectorAll("[data-view]").forEach(b => { const on = b.dataset.view === S.view; b.setAttribute("aria-current", on ? "page" : "false"); for (const c of ["bg-accent", "text-ink"]) b.classList.toggle(c, on); for (const c of ["text-fg", "hover:bg-raise"]) b.classList.toggle(c, !on); });
   $("libCount").textContent = library.length || "";
+  $("marca").href = "./#" + S.cc; $("marca").setAttribute("aria-label", `J-POP RADAR, ir al ranking de ${COUNTRIES[S.cc].name}`);
   $("viewChart").hidden = S.view !== "chart"; $("viewLibrary").hidden = S.view !== "library"; $("viewRadar").hidden = S.view !== "radar"; $("countries").hidden = S.view === "library";
   $("radar").classList.toggle("busy", S.busy || S.enriching);
 }
@@ -711,6 +715,11 @@ document.addEventListener("click", e => {
     if (d.act === "fav") toggleFav(t); else play(t, lib ? [...library] : sec ? RD.lists[sec] : filtered());
   }
 });
+/* El logotipo lleva al ranking completo del país elegido. Con Ctrl o el botón central se abre en otra pestaña. */
+$("marca").onclick = e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault(); S.view = "chart"; resetFilters(); S.sort = $("sort").value = "asc"; render(false); scrollTo({ top: 0, behavior: "smooth" });
+};
 $("refresh").onclick = () => load(true);
 $("source").onchange = e => { S.src = e.target.value; store.set("src", S.src); S.chart = null; load(); };
 $("q").oninput = e => { S.q = e.target.value; renderPodium(false); renderDiscover(); renderList(false); };
