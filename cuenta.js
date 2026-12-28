@@ -181,9 +181,9 @@ const Cuenta = (() => {
   }
   async function salir() {
     clearTimeout(espera);
-    if (Object.keys(cola).length || estado) { if (!await sync() && sesion) return toast("Hay cambios sin enviar. Sal cuando vuelva la conexión para no perderlos."); }
+    if (Object.keys(cola).length || estado) { if (!await sync() && sesion) return toast("Hay cambios sin enviar. Cierra sesión cuando vuelva la conexión para no perderlos."); }
     cerrarSesion(); library = []; store.set("library", library);
-    toast("Has salido. Tu biblioteca sigue en tu cuenta."); pintar(); renderNav(); refreshRows();
+    toast("Has cerrado sesión. Tu biblioteca sigue en tu cuenta."); pintar(); renderNav(); refreshRows();
   }
   async function reenviar() {
     try { await auth("sendOobCode", { requestType: "VERIFY_EMAIL", idToken: await idToken() }); toast("Correo enviado. Mira también en spam."); } catch (e) { toast(e.message); }

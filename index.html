@@ -186,10 +186,13 @@
   </form>
 </dialog>
 <dialog id="cuPanel" class="m-auto w-[min(26rem,calc(100vw-2rem))] max-h-[90vh] rounded-2xl bg-panel text-fg p-6 sm:p-8" aria-labelledby="cuPanelTitulo">
-  <h2 id="cuPanelTitulo" class="wide font-extrabold text-xl">Tu cuenta</h2>
+  <div class="flex items-center justify-between gap-4">
+    <h2 id="cuPanelTitulo" class="wide font-extrabold text-xl">Tu cuenta</h2>
+    <button data-close class="ico -mr-2 -mt-2 sm:-mr-3 sm:-mt-3" aria-label="Cerrar esta ventana" title="Cerrar"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
   <div id="cuPanelDatos" class="mt-4 grid gap-2"></div>
-  <div class="flex flex-wrap gap-2 mt-6"><button class="btn" data-cuenta="salir">Salir</button><button class="btn" data-close>Cerrar</button></div>
-  <button class="mt-6 text-sm text-mute underline underline-offset-4 cursor-pointer hover:text-fg" data-cuenta="borrar">Borrar la cuenta</button>
+  <button class="btn mt-6" data-cuenta="salir">Cerrar sesión</button>
+  <button class="block mt-6 text-sm text-mute underline underline-offset-4 cursor-pointer hover:text-fg" data-cuenta="borrar">Borrar la cuenta</button>
 </dialog>
 <dialog id="privacidad" class="m-auto w-[min(38rem,calc(100vw-2rem))] max-h-[85vh] rounded-2xl bg-panel text-fg p-6 sm:p-8" aria-labelledby="prTitulo">
   <h2 id="prTitulo" class="wide font-extrabold text-xl">Aviso de privacidad</h2>
