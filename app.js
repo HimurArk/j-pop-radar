@@ -13,7 +13,7 @@ const COUNTRIES = {
     flag: '<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#d91023"/><rect x="20" width="10" height="20" fill="#d91023"/>' },
   id: { name: "Indonesia", adj: "indonesios", accent: "#5fd9b3", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1116188761", deezerWeak: true,
     flag: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ce1126"/>' },
-  ph: { name: "Filipinas", adj: "filipinos", accent: "#0038a8", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362518895", deezerWeak: true,
+  ph: { name: "Filipinas", adj: "filipinos", accent: "#8c9eff", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362518895", deezerWeak: true,
     flag: '<rect width="30" height="20" fill="#0038a8"/><rect width="30" height="10" y="10" fill="#ce1126"/><path d="M0 0L15 10L0 20Z" fill="#fff"/><circle cx="4.2" cy="10" r="1.25" fill="#fcd116"/><path d="M4.2 3.2l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1zM4.2 12.8l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1zM11.1 9.3l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1z" fill="#fcd116"/>' }
 };
 const LIMIT = 50, MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -397,7 +397,7 @@ function row(t, i, animate, lib, signal) {
 
 function render(animate) { renderNav(); renderCountries(); renderStatus(); renderStats(); renderViews(); renderPodium(animate); renderDiscover(); renderList(animate); renderLibrary(); renderRadar(); }
 function renderNav() {
-  document.querySelectorAll("[data-view]").forEach(b => { const on = b.dataset.view === S.view; b.setAttribute("aria-current", on ? "page" : "false"); b.classList.toggle("bg-fg", on); b.classList.toggle("text-ink", on); b.classList.toggle("text-soft", !on); });
+  document.querySelectorAll("[data-view]").forEach(b => { const on = b.dataset.view === S.view; b.setAttribute("aria-current", on ? "page" : "false"); for (const c of ["bg-accent", "text-ink"]) b.classList.toggle(c, on); for (const c of ["text-fg", "hover:bg-raise"]) b.classList.toggle(c, !on); });
   $("libCount").textContent = library.length || "";
   $("viewChart").hidden = S.view !== "chart"; $("viewLibrary").hidden = S.view !== "library"; $("viewRadar").hidden = S.view !== "radar"; $("countries").hidden = S.view === "library";
   $("radar").classList.toggle("busy", S.busy || S.enriching);

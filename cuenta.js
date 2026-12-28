@@ -192,7 +192,7 @@ const Cuenta = (() => {
   function pintar() {
     const el = $("cuenta"); el.hidden = !FIREBASE.apiKey; if (el.hidden) return;
     const aviso = sesion && estado && estado !== "Sincronizando…";
-    el.innerHTML = (sesion ? `<span class="grid place-items-center size-6 rounded-full bg-fg text-ink text-xs font-bold uppercase">${esc(sesion.email[0])}</span>` : PERSONA) + '<span class="max-sm:sr-only">Cuenta</span>' + (aviso ? '<span class="size-2 rounded-full bg-amber-300"></span>' : "");
+    el.innerHTML = (sesion ? `<span class="grid place-items-center size-6 rounded-full bg-accent text-ink ring-2 ring-ink text-xs font-bold uppercase">${esc(sesion.email[0])}</span>` : PERSONA) + '<span class="max-sm:sr-only">Cuenta</span>' + (aviso ? '<span class="size-2 rounded-full bg-amber-300"></span>' : "");
     el.setAttribute("aria-label", sesion ? `Tu cuenta: ${sesion.email}${aviso ? ", con cambios sin sincronizar" : ""}` : "Cuenta: entrar o crear una");
     if (!sesion) { $("cuPanel").close(); return; }
     $("cuPanelDatos").innerHTML = `<p class="font-semibold break-words">${esc(sesion.email)}</p><p class="text-sm ${aviso ? "text-amber-300" : "text-soft"}" role="status">${esc(estado || "Biblioteca sincronizada con tu cuenta")}</p>
