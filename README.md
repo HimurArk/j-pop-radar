@@ -10,11 +10,3 @@ Rankings musicales de Japón, Corea del Sur, Finlandia y Perú, con artistas loc
 ## Fuentes
 
 Top 200 diario de Spotify a través de [kworb.net](https://kworb.net/spotify/), Apple Music, iTunes, Deezer y [MusicBrainz](https://musicbrainz.org). Las portadas y los fragmentos de audio se cargan desde Apple y Deezer, no se guardan aquí.
-
-## Probarla en un ordenador
-
-```
-python3 -m http.server 8000
-```
-
-Y abre `http://localhost:8000`.
