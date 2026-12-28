@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 30
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+      url: ${{ steps.pages.outputs.page_url || steps.reintento.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -55,5 +55,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web
+      # A veces GitHub tarda en registrar el paquete recién subido: si la publicación falla, se repite.
       - id: pages
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.pages.outcome == 'failure'
+        run: sleep 45
+      - id: reintento
+        if: steps.pages.outcome == 'failure'
         uses: actions/deploy-pages@v5
