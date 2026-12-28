@@ -508,7 +508,7 @@ function renderList(animate) {
 }
 function renderLibrary() {
   const q = norm(S.libQ), list = library.filter(t => !q || norm(t.title + " " + t.artist).includes(q));
-  $("libNote").textContent = library.length ? `${library.length} ${library.length === 1 ? "canción guardada" : "canciones guardadas"} en este navegador.` : "";
+  $("libNote").textContent = library.length ? `${library.length} ${library.length === 1 ? "canción guardada" : "canciones guardadas"} ${typeof Cuenta !== "undefined" && Cuenta.activa() ? "en tu cuenta" : "en este navegador"}.` : "";
   $("libQ").hidden = library.length < 2;
   paintHTML($("libList"), library.length ? (list.length ? list.map((t, i) => row(t, i, false, true)).join("") : '<li class="text-soft">Ninguna canción guardada coincide.</li>')
     : `<li class="rounded-2xl bg-panel p-6 sm:p-8"><p class="font-bold text-lg">Aún no has guardado canciones</p><p class="text-soft text-sm mt-2">Pulsa el corazón de cualquier canción del ranking y aparecerá aquí, sea del país que sea.</p><button class="btn mt-4 bg-accent! text-ink!" data-view="chart">Ir al ranking</button></li>`);
@@ -624,6 +624,7 @@ function toggleFav(t) {
   if (had) library = library.filter(x => libKey(x) !== k);
   else { const { id, appleId, deezerId, hasPreview, title, artist, album, cover, url, preview, primary, genreIds, genreNames, origin } = t; library.unshift({ id, appleId, deezerId, hasPreview, title, artist, album, cover, url, preview, primary, genreIds, genreNames, origin, cc: S.chart?.cc, links: searchLinks(t), saved: Date.now() }); }
   toast(store.set("library", library) ? (had ? "Eliminada de Mi biblioteca" : "Guardada en Mi biblioteca") : "El navegador no permite guardar datos: la biblioteca se perderá al cerrar la página");
+  if (typeof Cuenta !== "undefined") Cuenta.cambio(t, had);
   renderNav(); refreshRows();
 }
 addEventListener("storage", e => { if (e.key === "jpr:library") { library = store.get("library", []); renderNav(); refreshRows(); } });
