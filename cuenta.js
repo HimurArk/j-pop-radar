@@ -4,7 +4,7 @@
    Estos dos datos son públicos por diseño: identifican el proyecto, no dan acceso a él.
    Lo que protege cada biblioteca son las reglas de Firestore, copiadas en firestore.rules.
    Con los datos vacíos, la app funciona igual pero sin cuentas. */
-const FIREBASE = { apiKey: "", projectId: "" };
+const FIREBASE = { apiKey: "AIzaSyAIKWsqx04noGnqC4HGqeMwNabZhton0ME", projectId: "j-pop-radar" };
 
 const Cuenta = (() => {
   const LIMITE = 1000;
