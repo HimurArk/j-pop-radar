@@ -23,6 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 PAISES = ["jp", "kr", "fi", "pe", "id", "ph"]
@@ -32,6 +33,7 @@ DIAS_TOLERADOS = 2  # días que pueden faltar en un mes para comparar con él
 DIAS_MARGEN = 2     # diferencia admitida entre el lanzamiento y la primera aparición en una lista
 SUBGENEROS = {"power-metal": "power metal", "gothic-metal": "gothic metal", "symphonic-metal": "symphonic metal"}
 POR_ARTISTA = 3           # canciones de cada artista en la lista de un subgénero
+REPETIDA = re.compile(r"\b(live|en vivo|ao vivo|remaster\w*|re-?issue|anniversary|instrumental|karaoke|demos?|acoustic|orchestral|remix\w*)\b", re.I)
 REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró
 PAUSA_ITUNES = 3.2        # iTunes admite unas 20 búsquedas por minuto
 AGENTE = "jpop-radar/2.0"
@@ -317,30 +319,81 @@ def guardar_meses(cc, catalogo, artistas, correcciones):
 
 
 # ───────────── 6. Subgéneros ─────────────
-def actualizar_subgenero(clave, elegidos):
-    """Ordena por popularidad en Deezer las canciones de los artistas elegidos en subgeneros.json."""
-    canciones, fallos = [], 0
-    for a in elegidos:
-        try:
-            top = deezer(f"artist/{a['deezer']}/top?limit=15").get("data", [])
-        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError):
-            fallos += 1
-            continue
-        vistos = set()
-        for y in top:
+def fecha_fiable(y, fecha):
+    """Mes y año de lanzamiento según Deezer. El ISRC lleva el año en que se registró la grabación: si es
+    bastante anterior a la fecha, el disco es una reedición o un recopilatorio y la fecha no vale."""
+    isrc = y.get("isrc") or ""
+    if not re.fullmatch(r"20\d\d-\d\d-\d\d|19\d\d-\d\d-\d\d", fecha or "") or not re.fullmatch(r"\w{5}\d{7}", isrc):
+        return ""
+    corto = int(isrc[5:7])
+    registro = corto + (2000 if corto <= dt.date.today().year % 100 else 1900)
+    return fecha if registro >= int(fecha[:4]) - 1 else ""
+
+
+def cancion_deezer(y, a, album, fecha):
+    return {"id": str(y["id"]), "title": y["title"], "artists": [[a["mbid"], a["nombre"]]], "rank": y["rank"], "origin": a["paises"],
+            "aid": str(a["deezer"]), "album": album["title"], "alb": album["id"], "genres": [[464, "Metal"]], "release": fecha,
+            "cover": (album.get("cover_big") or "").replace("500x500", "400x400"), "prev": int(bool(y.get("preview")))}
+
+
+def novedades_de(a, desde, vistas):
+    """Las canciones nuevas más populares de un artista: discos del último año, sin directos ni reediciones."""
+    nuevas = []
+    discos = [d for d in deezer(f"artist/{a['deezer']}/albums?limit=100").get("data", [])
+              if desde <= d.get("release_date", "") <= dt.date.today().isoformat() and d.get("record_type") != "compile" and not REPETIDA.search(d["title"])]
+    for d in discos:
+        for y in deezer(f"album/{d['id']}/tracks?limit=50").get("data", []):
+            fecha = fecha_fiable(y, d["release_date"])
+            if fecha and y["artist"]["id"] == a["deezer"] and not REPETIDA.search(y["title"]):
+                nuevas.append(cancion_deezer(y, a, d, fecha))
+    elegidas = []
+    # De una canción que salió antes como sencillo vale la fecha más antigua.
+    nuevas.sort(key=lambda c: c["release"])
+    unicas = {}
+    for c in nuevas:
+        unicas.setdefault(base(c["title"]), c)
+    for c in sorted(unicas.values(), key=lambda c: -c["rank"]):
+        if base(c["title"]) not in vistas and len(elegidas) < POR_ARTISTA:
+            elegidas.append(c)
+    return elegidas, {t: c["release"] for t, c in unicas.items()}
+
+
+def canciones_de(a, desde, fechas):
+    """Lo más popular de un artista y sus novedades. None si Deezer no responde."""
+    try:
+        suyas = {}
+        for y in deezer(f"artist/{a['deezer']}/top?limit=15").get("data", []):
             # Solo canciones suyas como artista principal, sin repetir versiones de la misma.
-            if y["artist"]["id"] != a["deezer"] or base(y["title"]) in vistos or len(vistos) == POR_ARTISTA:
+            if y["artist"]["id"] != a["deezer"] or base(y["title"]) in suyas or len(suyas) == POR_ARTISTA:
                 continue
-            vistos.add(base(y["title"]))
-            canciones.append({"id": str(y["id"]), "title": y["title"], "artists": [[a["mbid"], a["nombre"]]], "rank": y["rank"], "origin": a["paises"],
-                              "aid": str(a["deezer"]), "album": y["album"]["title"], "alb": y["album"]["id"], "genres": [[464, "Metal"]],
-                              "cover": (y["album"].get("cover_big") or "").replace("500x500", "400x400"), "prev": int(bool(y.get("preview")))})
-    if fallos > len(elegidos) / 5 or not canciones:
+            if str(y["id"]) not in fechas:
+                detalle = deezer(f"track/{y['id']}")
+                fechas[str(y["id"])] = fecha_fiable(detalle, detalle.get("release_date"))
+            suyas[base(y["title"])] = cancion_deezer(y, a, y["album"], fechas[str(y["id"])])
+        recientes, primeras = novedades_de(a, desde, suyas)
+    except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError):
+        return None
+    for titulo, c in suyas.items():
+        if c["release"] and titulo in primeras:
+            c["release"] = min(c["release"], primeras[titulo])
+    return list(suyas.values()), recientes
+
+
+def actualizar_subgenero(clave, elegidos, fechas):
+    """Dos partes: las canciones más populares en Deezer de los artistas de subgeneros.json y sus lanzamientos del último año."""
+    desde = (dt.date.today() - dt.timedelta(days=365)).isoformat()
+    with ThreadPoolExecutor(4) as grupo:
+        resultados = list(grupo.map(lambda a: canciones_de(a, desde, fechas), elegidos))
+    fallos = resultados.count(None)
+    populares = [c for r in resultados if r for c in r[0]]
+    nuevas = [c for r in resultados if r for c in r[1]]
+    if fallos > len(elegidos) / 5 or not populares:
         raise ValueError(f"Deezer no respondió para {fallos} de {len(elegidos)} artistas")
-    canciones.sort(key=lambda c: -c["rank"])
+    populares.sort(key=lambda c: -c["rank"])
+    nuevas.sort(key=lambda c: -c["rank"])
     guardar(f"generos/{clave}.json", {"dia": dt.date.today().isoformat(), "artistas": len(elegidos),
-                                      "tracks": [{"nat": n, **c} for n, c in enumerate(canciones, 1)]})
-    print(f"{clave}: {len(canciones)} canciones de {len(elegidos) - fallos} artistas")
+                                      "tracks": [{"nat": n, **c} for n, c in enumerate(populares, 1)], "nuevas": nuevas})
+    print(f"{clave}: {len(populares)} canciones populares y {len(nuevas)} nuevas de {len(elegidos) - fallos} artistas")
 
 
 # ───────────── Programa ─────────────
@@ -406,11 +459,13 @@ def main():
     for cc in PAISES:
         guardar_meses(cc, catalogo, artistas, correcciones)
 
+    fechas = leer("fechas.json", {})   # lanzamiento de cada canción de Deezer ya consultada
     for clave, elegidos in leer("subgeneros.json", {}).items():
         try:
-            actualizar_subgenero(clave, elegidos)
+            actualizar_subgenero(clave, elegidos, fechas)
         except Exception as e:
             avisos.append(f"{clave}: subgénero no actualizado ({e})")
+    guardar("fechas.json", fechas)
 
     for a in avisos:
         print("::warning::" + a)
