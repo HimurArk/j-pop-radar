@@ -22,7 +22,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-PAISES = ["jp", "kr", "fi", "pe", "id"]
+PAISES = ["jp", "kr", "fi", "pe", "id", "ph"]
 DATOS = Path(__file__).resolve().parent.parent / "datos"
 DIAS_HISTORIAL = 60
 REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró

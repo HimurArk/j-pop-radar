@@ -13,6 +13,8 @@ const COUNTRIES = {
     flag: '<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#d91023"/><rect x="20" width="10" height="20" fill="#d91023"/>' },
   id: { name: "Indonesia", adj: "indonesios", accent: "#5fd9b3", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1116188761", deezerWeak: true,
     flag: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ce1126"/>' },
+  id: { name: "Filipinas", adj: "filipinos", accent: "#0038a8", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362518895", deezer: true,
+    flag: '<rect width="30" height="20" fill="#0038a8"/><rect width="30" height="10" y="10" fill="#ce1126"/><path d="M0 0L15 10L0 20Z" fill="#fff"/><circle cx="4.2" cy="10" r="1.25" fill="#fcd116"/><path d="M4.2 3.2l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1zM4.2 12.8l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1zM11.1 9.3l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1z" fill="#fcd116"/>' }
 };
 const LIMIT = 50, MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const CACHE_TTL = HOUR, HISTORY_GAP = 12 * HOUR, HISTORY_KEEP = 14;
@@ -748,7 +750,7 @@ $("about").innerHTML = `<h2 class="wide font-extrabold text-xl">Fuentes de datos
   <p><strong class="text-fg">Radar.</strong> Usa el Top 200 completo. Las subidas son respecto al día anterior o, cuando hay historial suficiente, a siete días antes. El historial empieza el 25 de diciembre de 2026 y, en Indonesia, un día después.</p>
   <p><strong class="text-fg">iTunes.</strong> Se consulta en directo para todos los países menos Corea del Sur, y ordena por ventas, no por reproducciones.</p>
   <p><strong class="text-fg">Apple Music.</strong> Ordena por reproducciones y también se recoge cada día.</p>
-  <p><strong class="text-fg">Deezer.</strong> Está disponible en directo, pero en Japón, Corea del Sur, Perú e Indonesia tiene pocos oyentes y su lista apenas incluye música local.</p>
+  <p><strong class="text-fg">Deezer.</strong> Está disponible en directo, pero en Japón, Corea del Sur, Perú, Indonesia y Filipinas tiene pocos oyentes y su lista apenas incluye música local.</p>
   <p><strong class="text-fg">Origen de los artistas.</strong> Se busca por el identificador oficial del artista en MusicBrainz y, en las fuentes en directo, también en Wikidata. Unos pocos están confirmados a mano. Si no figura, queda sin confirmar y puedes corregirlo en «Origen de los artistas». En las colaboraciones cuenta el artista principal.</p>
   <p><strong class="text-fg">Géneros.</strong> Son los que asignan Apple o Deezer. Pop incluye J-Pop y K-Pop. Muchas canciones de anime están catalogadas solo como J-Pop, así que el filtro de anime muestra las que lo indican en su género, título o álbum.</p>
   <p><strong class="text-fg">Tendencias.</strong> iTunes, Apple Music y Deezer no publican la posición anterior. Las subidas y bajadas se calculan con los rankings guardados en este navegador hace 12 horas o más. Hasta entonces se muestra N/D.</p>
