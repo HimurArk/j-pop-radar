@@ -433,7 +433,7 @@ function renderNav() {
   document.querySelectorAll("[data-view]").forEach(b => { const on = b.dataset.view === S.view; b.setAttribute("aria-current", on ? "page" : "false"); for (const c of ["bg-accent", "text-ink"]) b.classList.toggle(c, on); for (const c of ["text-fg", "hover:bg-raise"]) b.classList.toggle(c, !on); });
   $("libCount").textContent = library.length || "";
   $("marca").href = "./#" + S.cc; $("marca").setAttribute("aria-label", `J-POP RADAR, ir al ranking de ${COUNTRIES[S.cc].name}`);
-  $("viewChart").hidden = S.view !== "chart"; $("viewLibrary").hidden = S.view !== "library"; $("viewRadar").hidden = S.view !== "radar"; $("countries").hidden = S.view === "library";
+  $("viewChart").hidden = S.view !== "chart"; $("viewLibrary").hidden = S.view !== "library"; $("viewRadar").hidden = S.view !== "radar"; $("viewNew").hidden = S.view !== "new"; $("countries").hidden = S.view === "library";
   $("radar").classList.toggle("busy", S.busy || S.enriching);
 }
 function renderCountries() {
@@ -571,9 +571,48 @@ function renderLibrary() {
 /* ───────────── Radar ─────────────
    Todo sale del Top 200 completo del país. «Días» y «mejor puesto» son los que publica kworb.net;
    la comparación a 7 días usa el historial que guarda el proceso diario. */
+/* ───────────── Novedades ─────────────
+   Canciones del Top 200 diario lanzadas en los últimos meses. Las fechas de reediciones ya vienen descartadas. */
+const NV = { cc: null, day: 0, tracks: [], list: [], unknown: 0, local: false, error: "", req: 0 };
+const NEW_DAYS = 90;
+async function loadNew() {
+  const cc = S.cc, req = ++NV.req;
+  if (NV.cc !== cc) Object.assign(NV, { cc, day: 0, tracks: [], list: [], error: "" });
+  renderNew();
+  try {
+    const r = await ranking(cc); if (req !== NV.req) return;
+    const since = new Date(r.fetched - NEW_DAYS * DAY).toISOString().slice(0, 10);
+    Object.assign(NV, { day: r.fetched, error: "", unknown: r.tracks.filter(t => !releaseText(t)).length,
+      tracks: r.tracks.filter(t => releaseText(t) && t.release >= since).map(t => ({ ...t, trend: t.delta === "re" ? "new" : t.delta })).sort((a, b) => b.release.localeCompare(a.release) || a.nat - b.nat) });
+  } catch (e) { if (req !== NV.req) return; NV.error = e.message; }
+  renderNew();
+}
+const cap = s => s.replace(/^./, x => x.toUpperCase());
+/* «Diciembre de 2026», a partir de una fecha completa. Sin fecha completa no se supone el mes. */
+const releaseText = t => /^\d{4}-\d\d-\d\d$/.test(t.release || "") ? cap(monthName(t.release.slice(0, 7))) : "";
+function renderNew() {
+  if (S.view !== "new") return;
+  const C = COUNTRIES[S.cc], iso = S.cc.toUpperCase(); $("newCountry").textContent = C.name;
+  if (NV.error || !NV.day || NV.cc !== S.cc) {
+    $("newNote").textContent = ""; $("newChips").innerHTML = "";
+    $("newBody").innerHTML = NV.error ? `<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se han podido cargar las novedades</p><p class="text-sm text-soft mt-1">${esc(NV.error)}. Revisa la conexión y vuelve a entrar.</p></div>` : '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>";
+    return;
+  }
+  const local = NV.tracks.filter(t => t.origin.includes(iso)); NV.list = NV.local ? local : NV.tracks;
+  $("newNote").textContent = `Lanzadas en los últimos ${NEW_DAYS} días y presentes en el Top 200 de Spotify del ${fmtDay(NV.day)}. Las más recientes van primero.${NV.unknown ? ` De ${plural(NV.unknown, "canción", "canciones")} de esa lista no se conoce la fecha.` : ""}`;
+  const chip = (v, label, n) => `<button class="chip shrink-0" data-new="${v}" aria-pressed="${NV.local === (v === "local")}">${label}<small>${n}</small></button>`;
+  setHTML($("newChips"), chip("all", "Todas", NV.tracks.length) + chip("local", "Artistas " + C.adj, local.length));
+  const months = [...new Set(NV.list.map(t => t.release.slice(0, 7)))];
+  paintHTML($("newBody"), months.map(m => { const l = NV.list.filter(t => t.release.startsWith(m)); return `<section class="mt-7"><h3 class="wide font-extrabold text-xl">${cap(monthName(m))} <span class="text-sm font-semibold text-mute">${plural(l.length, "canción", "canciones")}</span></h3>
+    <ol data-section="new" class="mt-3 grid gap-1.5">${l.map((t, i) => row(t, i, false, false, `<span class="text-fg font-semibold">${releaseText(t)}</span>${genreLabel(t) ? " · " + esc(genreLabel(t)) : ""}`)).join("")}</ol></section>`; }).join("")
+    || `<div class="rounded-2xl bg-panel p-6 mt-4"><p class="font-bold">No hay canciones nuevas ${NV.local ? `de artistas ${C.adj} ` : ""}en el Top 200</p><p class="text-sm text-soft mt-1">${NV.local ? "Prueba con «Todas»." : "Vuelve en unos días."}</p></div>`);
+}
+
 const RD = { cc: null, day: "", tracks: [], hist: {}, error: "", busy: false, local: false, noXmas: false, period: "day", more: {}, lists: {}, req: 0 };
 const RECENT = 30, SHOW = 8;
+const sectionList = sec => sec === "new" ? NV.list : RD.lists[sec] || [];
 async function loadRadar(force) {
+  if (S.view === "new") return loadNew();
   if (S.view !== "radar") return;
   const cc = S.cc, req = ++RD.req;
   if (RD.cc !== cc) Object.assign(RD, { cc, tracks: [], hist: {}, more: {}, error: "", busy: true });
@@ -684,7 +723,7 @@ function toggleFav(t) {
 addEventListener("storage", e => { if (e.key === "jpr:library") { library = store.get("library", []); renderNav(); refreshRows(); } });
 function refreshRows() {
   const a = document.activeElement, li = a?.closest?.("[data-id]"), sec = li?.closest("[data-section]")?.dataset.section, sel = li && `${sec ? `[data-section="${sec}"]` : "#" + li.closest("[id]").id} [data-id="${CSS.escape(li.dataset.id)}"] [data-act="${a.dataset.act}"]`;
-  renderPodium(false); renderDiscover(); renderList(false); renderLibrary(); renderRadar(); renderSong();
+  renderPodium(false); renderDiscover(); renderList(false); renderLibrary(); renderNew(); renderRadar(); renderSong();
   if (sel && a.dataset.act) document.querySelector(sel)?.focus({ preventScroll: true });
 }
 
@@ -718,7 +757,7 @@ function renderSong() {
   const { t, cc, data: D } = SG; if (!t) return;
   const C = COUNTRIES[cc], body = $("songBody"), f = body.contains(document.activeElement) && document.activeElement.dataset.act, open = body.querySelector("details")?.open;
   const cell = (k, v, s) => `<div class="bg-raise rounded-xl p-3.5 min-w-0"><dt class="text-xs text-mute">${k}</dt><dd class="wide font-extrabold text-lg leading-tight mt-1">${v}</dd><dd class="text-xs text-soft mt-1">${s || ""}</dd></div>`;
-  const about = [t.album, t.release?.slice(0, 4)].filter(Boolean).join(", "), kind = [genreLabel(t), originText(t)].filter(Boolean).join(" · ");
+  const about = [t.album, releaseText(t) ? `Lanzamiento: ${monthName(t.release.slice(0, 7))}` : ""].filter(Boolean).join(" · "), kind = [genreLabel(t), originText(t)].filter(Boolean).join(" · ");
   const seen = D?.hist.filter(p => p.rank) || [], last = seen.at(-1);
   let h = "";
   if (!D) h = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">' + '<div class="sk rounded-xl h-24"></div>'.repeat(4) + '</div><div class="sk rounded-xl h-48 mt-6"></div>';
@@ -841,6 +880,7 @@ document.addEventListener("click", e => {
   else if (d.period) { if (d.period !== S.period) { S.period = d.period; S.chart = null; load(); } }
   else if (d.src) { S.src = d.src; store.set("src", S.src); S.chart = null; load(); }
   else if (d.origin || d.genre) { if (d.origin) S.origin = d.origin; else S.genre = d.genre; renderPodium(false); renderDiscover(); renderList(true); }
+  else if (d.new) { NV.local = d.new === "local"; renderNew(); }
   else if (d.radar) { const k = d.radar; if (k === "week" || k === "day") RD.period = k; else if (k.startsWith("more:")) RD.more[k.slice(5)] = true; else RD[k] = !RD[k]; renderRadar(); }
   else if (d.act === "origins") openOrigins();
   else if (d.act === "clear") { resetFilters(); S.sort = $("sort").value = "asc"; render(true); }
@@ -848,8 +888,8 @@ document.addEventListener("click", e => {
   else if (d.act) {
     if (b.closest("#song")) { if (d.act === "fav") toggleFav(SG.t); else play(SG.t, SG.queue); return; }
     const id = b.closest("[data-id]")?.dataset.id, lib = !!b.closest("#libList"), sec = b.closest("[data-section]")?.dataset.section;
-    const t = (lib ? library : sec ? RD.lists[sec] || [] : S.chart?.tracks || []).find(x => x.id === id); if (!t) return;
-    const queue = lib ? [...library] : sec ? RD.lists[sec] : filtered();
+    const t = (lib ? library : sec ? sectionList(sec) : S.chart?.tracks || []).find(x => x.id === id); if (!t) return;
+    const queue = lib ? [...library] : sec ? sectionList(sec) : filtered();
     if (d.act === "info") openSong(t, lib && COUNTRIES[t.cc] ? t.cc : S.cc, queue); else if (d.act === "fav") toggleFav(t); else play(t, queue);
   }
 });
@@ -900,6 +940,7 @@ $("about").innerHTML = `<h2 class="wide font-extrabold text-xl">Fuentes de datos
   <div class="mt-4 grid gap-3 text-sm text-soft leading-relaxed">
   <p><strong class="text-fg">Los dos rankings de cada país.</strong> «Top 50 general» son las 50 canciones más escuchadas en Spotify. La vista de artistas locales recorre el Top 200 del mismo país y deja hasta 50 canciones de artistas cuyo origen está confirmado. En Perú el total no siempre llega a 50. Los datos vienen de kworb.net, que publica con uno o dos días de retraso, y un proceso automático los recoge cada día.</p>
   <p><strong class="text-fg">Semanal y mensual.</strong> El semanal es el Top 200 que Spotify publica cada semana, de viernes a jueves. Spotify no publica un ranking mensual, así que el mensual se calcula aquí sumando las reproducciones de cada día del mes natural. Los días en que una canción queda fuera del Top 200 no suman. Los días se guardan desde el 25 de diciembre de 2026 (desde el 26 en Indonesia y Filipinas), así que enero de 2027 es el primer mes que puede estar completo. Los meses cerrados quedan disponibles para consultarlos.</p>
+  <p><strong class="text-fg">Novedades.</strong> Son las canciones del Top 200 diario lanzadas en los últimos 90 días, según la fecha de Apple o Deezer. Si una canción ya estaba en las listas antes de esa fecha, la fecha es de una reedición o de un álbum posterior, así que no se muestra.</p>
   <p><strong class="text-fg">Radar.</strong> Usa el Top 200 completo. Las subidas son respecto al día anterior o, cuando hay historial suficiente, a siete días antes. El historial empieza el 25 de diciembre de 2026 y, en Indonesia, un día después.</p>
   <p><strong class="text-fg">iTunes.</strong> Se consulta en directo para todos los países menos Corea del Sur, y ordena por ventas, no por reproducciones.</p>
   <p><strong class="text-fg">Apple Music.</strong> Ordena por reproducciones y también se recoge cada día.</p>

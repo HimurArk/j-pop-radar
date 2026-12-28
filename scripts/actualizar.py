@@ -28,6 +28,7 @@ PAISES = ["jp", "kr", "fi", "pe", "id", "ph"]
 DATOS = Path(__file__).resolve().parent.parent / "datos"
 DIAS_HISTORIAL = 60
 DIAS_TOLERADOS = 2  # días que pueden faltar en un mes para comparar con él
+DIAS_MARGEN = 2     # diferencia admitida entre el lanzamiento y la primera aparición en una lista
 REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró
 PAUSA_ITUNES = 3.2        # iTunes admite unas 20 búsquedas por minuto
 AGENTE = "jpop-radar/2.0"
@@ -243,9 +244,30 @@ def actualizar_apple(cc):
 
 
 # ───────────── 5. Semana y mes ─────────────
+def anotar_primera(rankings, semanales, catalogo):
+    """Anota la fecha más tardía en que cada canción pudo entrar por primera vez en una lista. Si la fecha de
+    lanzamiento es posterior, corresponde a una reedición o a un álbum, y no se publica."""
+    for grupo, paso in ((rankings, 1), (semanales, 7)):
+        for r in grupo.values():
+            for c in r["canciones"]:
+                entrada = (dt.date.fromisoformat(r["dia"]) - dt.timedelta(days=paso * max(c["dias"] - 1, 0))).isoformat()
+                m = catalogo.setdefault(c["sp"], {})
+                m["primera"] = min(m.get("primera", entrada), entrada)
+
+
+def lanzamiento(m):
+    fecha, primera = m.get("release", ""), m.get("primera")
+    if len(fecha) != 10 or not primera:
+        return fecha
+    margen = dt.date.fromisoformat(primera) + dt.timedelta(days=DIAS_MARGEN)
+    return fecha if fecha <= margen.isoformat() else ""
+
+
 def fila(c, catalogo, **extra):
+    m = catalogo.get(c["sp"], {})
+    m = {**m, "release": lanzamiento(m)}
     return {"nat": c["n"], "sp": c["sp"], "title": c["titulo"], "artists": c["artistas"], **extra, "streams": c["oyes"], "origin": c["origen"],
-            **{k: v for k, v in catalogo.get(c["sp"], {}).items() if k != "visto" and v}}
+            **{k: v for k, v in m.items() if k not in ("visto", "primera") and v}}
 
 
 def anotar_dia(cc, dia, canciones):
@@ -327,6 +349,7 @@ def main():
             c["origen"] = origen(c, artistas, correcciones)
             c["local"] = cc.upper() in c["origen"]
     print("Canciones consultadas:", completar_canciones(todos, catalogo, Itunes(op.max_itunes)))
+    anotar_primera(rankings, semanales, catalogo)
     guardar("catalogo.json", catalogo)
     guardar("artistas.json", artistas)
 
