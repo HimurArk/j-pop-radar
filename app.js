@@ -11,6 +11,8 @@ const COUNTRIES = {
     flag: '<rect width="30" height="20" fill="#fff"/><path d="M0 10h30M11 0v20" stroke="#002f6c" stroke-width="5"/>' },
   pe: { name: "Perú", adj: "peruanos", accent: "#ff8fc4", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362518525", deezerWeak: true,
     flag: '<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#d91023"/><rect x="20" width="10" height="20" fill="#d91023"/>' },
+  id: { name: "Indonesia", adj: "indonesios", accent: "#ff5a47", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1116188761", deezerWeak: true,
+    flag: '<rect width="30" height="10" fill="#ce1126"/><rect y="10" width="30" height="10" fill="#fff"/>'}
 };
 const LIMIT = 50, MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const CACHE_TTL = HOUR, HISTORY_GAP = 12 * HOUR, HISTORY_KEEP = 14;
