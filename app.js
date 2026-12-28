@@ -437,11 +437,18 @@ function row(t, i, animate, lib, signal) {
 }
 
 function render(animate) { renderNav(); renderCountries(); renderStatus(); renderStats(); renderViews(); renderPodium(animate); renderDiscover(); renderList(animate); renderLibrary(); renderRadar(); }
+/* Pestaña subrayada: periodos del ranking y partes de Novedades. */
+const bigTab = (data, label, on) => `<button ${data} aria-pressed="${on}" class="wide font-extrabold text-base sm:text-xl h-12 -mb-px border-b-4 cursor-pointer transition-colors whitespace-nowrap ${on ? "border-accent text-fg" : "border-transparent text-mute hover:text-fg"}">${label}</button>`;
 function renderNav() {
-  document.querySelectorAll("[data-view]").forEach(b => { const on = b.dataset.view === S.view; b.setAttribute("aria-current", on ? "page" : "false"); for (const c of ["bg-accent", "text-ink"]) b.classList.toggle(c, on); for (const c of ["text-fg", "hover:bg-raise"]) b.classList.toggle(c, !on); });
+  document.querySelectorAll("[data-view]").forEach(b => { const on = b.dataset.view === (S.view === "radar" ? "new" : S.view); b.setAttribute("aria-current", on ? "page" : "false"); for (const c of ["bg-accent", "text-ink"]) b.classList.toggle(c, on); for (const c of ["text-fg", "hover:bg-raise"]) b.classList.toggle(c, !on); });
   $("libCount").textContent = library.length || "";
   const C = COUNTRIES[S.cc];
   $("navCountry").innerHTML = !S.known ? "" : `<span class="max-sm:hidden">· ${C.name}</span>${flag(S.cc, "sm:hidden w-4")}<span class="sr-only sm:hidden">${C.name}</span>`;
+  const news = S.view === "new" || S.view === "radar"; $("newsHead").hidden = !news;
+  if (news) {
+    $("newsCountry").textContent = C.name;
+    setHTML($("newsTabs"), [["new", "Recién lanzadas"], ["radar", "Suben y entran"]].map(([k, label]) => bigTab(`data-news="${k}"`, label, k === S.view)).join(""));
+  }
   $("viewChart").hidden = S.view !== "chart"; $("viewLibrary").hidden = S.view !== "library"; $("viewRadar").hidden = S.view !== "radar"; $("viewNew").hidden = S.view !== "new"; $("viewHome").hidden = S.view !== "home"; $("viewGenre").hidden = S.view !== "genre";
   $("countries").hidden = ["home", "genre", "library"].includes(S.view);
   $("radar").classList.toggle("busy", S.busy || S.enriching);
@@ -509,7 +516,7 @@ function renderStats() {
 const TOP = 5;
 const hasTop = () => S.chart && !isFiltered() && S.chart.tracks.length > TOP;
 function renderViews() {
-  setHTML($("periods"), Object.entries(PERIODS).map(([k, p]) => `<button data-period="${k}" aria-pressed="${k === S.period}" class="wide font-extrabold text-base sm:text-xl h-12 -mb-px border-b-4 cursor-pointer transition-colors ${k === S.period ? "border-accent text-fg" : "border-transparent text-mute hover:text-fg"}">${p.name}</button>`).join(""));
+  setHTML($("periods"), Object.entries(PERIODS).map(([k, p]) => bigTab(`data-period="${k}"`, p.name, k === S.period)).join(""));
   const el = $("views"), on = COUNTRIES[S.cc].sources.includes("splocal"); el.hidden = !on; if (!on) return;
   const src = S.chart?.source, b = (v, label, act) => `<button data-src="${v}" aria-pressed="${act}" class="flex-1 rounded-full h-10 px-4 sm:px-5 text-sm font-semibold cursor-pointer whitespace-nowrap ${act ? "bg-accent text-ink" : "text-soft hover:text-fg"}">${label}</button>`;
   setHTML(el, b("auto", "Artistas " + COUNTRIES[S.cc].adj, src === "splocal") + b("spotify", "Top 50 general", src === "spotify"));
@@ -601,7 +608,7 @@ function showView() { renderNav(); renderLibrary(); linkLibrary(); loadRadar(); 
 
 /* ───────────── Inicio y géneros ─────────────
    Reúnen el Top 200 diario de los seis países. */
-const W = { by: {}, subs: {}, sort: "top", rel: "", failed: 0, busy: false, cc: "all", more: false, list: [] };
+const W = { by: {}, subs: {}, sort: "top", rel: "", q: "", all: false, found: [], failed: 0, busy: false, cc: "all", more: false, list: [] };
 const GENRE_SHOW = 50;
 const loadingWorld = () => W.busy ? Object.keys(W.by).length < Object.keys(COUNTRIES).length : !Object.keys(W.by).length && !W.failed;
 async function loadWorld() {
@@ -623,8 +630,30 @@ function worldTracks() {
   for (const { tracks } of Object.values(W.by)) for (const t of tracks) { const l = by.get(t.sp); if (!l) by.set(t.sp, [t]); else if (!l.some(x => x.cc === t.cc)) l.push(t); }
   return [...by.values()].map(l => { l.sort((a, b) => a.nat - b.nat); return { ...l[0], places: l }; }).sort((a, b) => a.nat - b.nat);
 }
+const where = t => [t, ...t.places.filter(p => p.cc !== t.cc)].map((p, i) => i ? `n.º ${p.nat} en ${COUNTRIES[p.cc].name}` : `<span class="text-fg font-semibold">N.º ${p.nat} en ${COUNTRIES[p.cc].name}</span>${moveMark(t.delta)}`);
+/* Buscador del inicio: todas las palabras deben estar en el título o el artista. Mira el Top 200 diario de los
+   seis países y las listas de metal. */
+const SEARCH_SHOW = 30;
+function renderSearch() {
+  if (S.view !== "home") return;
+  const words = norm(W.q).split(" ").filter(Boolean); W.found = [];
+  $("homeResults").hidden = !words.length; $("homeBrowse").hidden = !!words.length;
+  if (!words.length) return;
+  if (loadingWorld()) { $("homeFound").textContent = "Buscando…"; $("homeList").innerHTML = '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(3) + "</div>"; return; }
+  const q = words.join(" "), hit = t => { const x = norm(t.title) + " " + norm(t.artist); return words.every(w => x.includes(w)); };
+  /* Primero lo que coincide exactamente o empieza igual; después, por puesto. */
+  const near = t => Math.min(...[norm(t.title), ...t.artist.split(", ").map(norm)].map(x => x === q ? 0 : x.startsWith(q) ? 1 : 2));
+  const charts = worldTracks().filter(hit).map(t => [near(t), t]).sort((a, b) => a[0] - b[0] || a[1].nat - b[1].nat).map(x => x[1]);
+  const seen = new Set(charts.map(libKey)), metal = [];
+  for (const g of SUBGENRES) for (const t of [...W.subs[g.id]?.tracks || [], ...W.subs[g.id]?.fresh || []]) if (hit(t) && !seen.has(libKey(t))) { seen.add(libKey(t)); metal.push(t); }
+  const all = [...charts, ...metal]; W.found = W.all ? all : all.slice(0, SEARCH_SHOW);
+  const typed = esc(W.q.trim()), out = `<a class="underline underline-offset-4 text-fg" href="https://open.spotify.com/search/${encodeURIComponent(W.q.trim())}" target="_blank" rel="noopener noreferrer">Buscar en Spotify</a>`;
+  $("homeFound").innerHTML = (all.length ? `${plural(all.length, "canción", "canciones")} con «${typed}»${charts.length ? "" : ". Ninguna está hoy en el Top 200 de los seis países"}.` : `«${typed}» no está hoy en el Top 200 de los seis países ni en las listas de metal. ${out}.`) + (W.failed ? ` Falta${W.failed > 1 ? "n" : ""} ${plural(W.failed, "país", "países")} por un fallo de conexión.` : "");
+  paintHTML($("homeList"), all.length ? `<ol data-section="search" class="grid gap-1.5">${W.found.map((t, i) => row(t, i, false, false, t.places ? where(t).join(" · ") : `En la lista de <span class="text-fg font-semibold">${SUBGENRES.find(g => g.id === t.sub).label}</span>`)).join("")}</ol>${all.length > W.found.length ? `<button class="btn mt-4" data-act="moreFound">Ver las ${all.length} canciones</button>` : ""}` : "");
+}
 function renderHome() {
   if (S.view !== "home") return;
+  renderSearch();
   $("homeResume").innerHTML = S.known ? `<a href="#${S.cc}" class="btn h-12! px-5! bg-accent! text-ink!">${flag(S.cc, "w-6")}Seguir en ${COUNTRIES[S.cc].name}</a>` : "";
   const wait = loadingWorld();
   paintHTML($("homeCountries"), Object.entries(COUNTRIES).map(([cc, c]) => { const w = W.by[cc], t = w?.tracks[0];
@@ -713,8 +742,8 @@ function renderGenre() {
   $("genreNote").textContent = (W.cc === "all" ? `Canciones del Top 200 diario de Spotify de los seis países, ${W.sort === "new" ? "de la más nueva a la más antigua" : "ordenadas por su mejor puesto en cualquiera de ellos"}.` : `Canciones del Top 200 diario de Spotify en ${COUNTRIES[W.cc].name}, ${W.sort === "new" ? "de la más nueva a la más antigua" : "ordenadas por su puesto"}.`) + (W.failed ? ` No se ha podido leer ${plural(W.failed, "país", "países")}.` : "");
   renderGenreTabs(all);
   setHTML($("genreCountries"), [["all", "Todos los países", mine.length], ...ccs.sort((a, b) => Object.keys(COUNTRIES).indexOf(a) - Object.keys(COUNTRIES).indexOf(b)).map(cc => [cc, COUNTRIES[cc].name, mine.filter(t => t.places.some(p => p.cc === cc)).length])].map(x => countryTab(...x)).join(""));
-  const where = t => [t, ...t.places.filter(p => p.cc !== t.cc)].map((p, i) => i ? `n.º ${p.nat} en ${COUNTRIES[p.cc].name}` : `<span class="text-fg font-semibold">N.º ${p.nat} en ${COUNTRIES[p.cc].name}</span>`), few = l => l.slice(0, 3).join(" · ") + (l.length > 3 ? ` y ${l.length - 3} más` : "");
-  paintGenre(view, t => few(where(t)) + moveMark(t.delta));
+  const few = l => l.slice(0, 3).join(" · ") + (l.length > 3 ? ` y ${l.length - 3} más` : "");
+  paintGenre(view, t => few(where(t)));
 }
 
 /* ───────────── Novedades ─────────────
@@ -738,7 +767,7 @@ const cap = s => s.replace(/^./, x => x.toUpperCase());
 const releaseText = t => /^\d{4}-\d\d-\d\d$/.test(t.release || "") ? cap(monthName(t.release.slice(0, 7))) : "";
 function renderNew() {
   if (S.view !== "new") return;
-  const C = COUNTRIES[S.cc], iso = S.cc.toUpperCase(); $("newCountry").textContent = C.name;
+  const C = COUNTRIES[S.cc], iso = S.cc.toUpperCase(); 
   if (NV.error || !NV.day || NV.cc !== S.cc) {
     $("newNote").textContent = ""; $("newChips").innerHTML = "";
     $("newBody").innerHTML = NV.error ? `<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se han podido cargar las novedades</p><p class="text-sm text-soft mt-1">${esc(NV.error)}. Revisa la conexión y vuelve a entrar.</p></div>` : '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>";
@@ -756,7 +785,7 @@ function renderNew() {
 
 const RD = { cc: null, day: "", tracks: [], hist: {}, error: "", busy: false, local: false, noXmas: false, period: "day", more: {}, lists: {}, req: 0 };
 const RECENT = 30, SHOW = 8;
-const sectionList = sec => sec === "new" ? NV.list : sec === "genre" ? W.list : RD.lists[sec] || [];
+const sectionList = sec => sec === "new" ? NV.list : sec === "genre" ? W.list : sec === "search" ? W.found : RD.lists[sec] || [];
 async function loadRadar(force) {
   if (S.view === "new") return loadNew();
   if (S.view !== "radar") return;
@@ -793,10 +822,10 @@ function radarLists() {
 }
 function renderRadar() {
   if (S.view !== "radar") return;
-  const C = COUNTRIES[S.cc]; $("radarCountry").textContent = C.name;
+  const C = COUNTRIES[S.cc]; 
   if (RD.error || !RD.tracks.length) {
     $("radarNote").textContent = ""; $("radarChips").innerHTML = "";
-    $("radarBody").innerHTML = RD.error ? `<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se ha podido cargar el radar</p><p class="text-sm text-soft mt-1">${esc(RD.error)}. Revisa la conexión y vuelve a entrar.</p></div>` : '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>";
+    $("radarBody").innerHTML = RD.error ? `<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se han podido cargar las novedades</p><p class="text-sm text-soft mt-1">${esc(RD.error)}. Revisa la conexión y vuelve a entrar.</p></div>` : '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>";
     return;
   }
   const L = radarLists(), saved = Object.keys(RD.hist).length, xmas = RD.tracks.filter(t => categories(t).has("xmas")).length;
@@ -869,7 +898,7 @@ function toggleFav(t) {
 addEventListener("storage", e => { if (e.key === "jpr:library") { library = store.get("library", []); renderNav(); refreshRows(); } });
 function refreshRows() {
   const a = document.activeElement, li = a?.closest?.("[data-id]"), sec = li?.closest("[data-section]")?.dataset.section, sel = li && `${sec ? `[data-section="${sec}"]` : "#" + li.closest("[id]").id} [data-id="${CSS.escape(li.dataset.id)}"] [data-act="${a.dataset.act}"]`;
-  renderPodium(false); renderDiscover(); renderList(false); renderLibrary(); renderNew(); renderRadar(); renderGenre(); renderSong();
+  renderPodium(false); renderDiscover(); renderList(false); renderLibrary(); renderNew(); renderRadar(); renderGenre(); renderSearch(); renderSong();
   if (sel && a.dataset.act) document.querySelector(sel)?.focus({ preventScroll: true });
 }
 
@@ -1029,6 +1058,8 @@ document.addEventListener("click", e => {
     S.view = d.view; saveRoute(); showView();
   }
   else if (d.cc) { if (d.cc !== S.cc) { pickCountry(d.cc); saveRoute(); loadRadar(); } }
+  else if (d.news) { if (d.news !== S.view) { S.view = d.news; saveRoute(); showView(); } }
+  else if (d.act === "moreFound") { W.all = true; renderSearch(); }
   else if (d.gid) { S.gid = d.gid; W.more = false; W.rel = ""; saveRoute(); renderGenre(); }
   else if (d.gsort) { W.sort = d.gsort; W.more = false; renderGenre(); }
   else if (d.gcc) { W.cc = d.gcc; W.more = false; renderGenre(); }
@@ -1036,8 +1067,8 @@ document.addEventListener("click", e => {
   else if (d.period) { if (d.period !== S.period) { S.period = d.period; S.chart = null; load(); } }
   else if (d.src) { S.src = d.src; store.set("src", S.src); S.chart = null; load(); }
   else if (d.origin || d.genre) { if (d.origin) S.origin = d.origin; else S.genre = d.genre; renderPodium(false); renderDiscover(); renderList(true); }
-  else if (d.new) { NV.local = d.new === "local"; renderNew(); }
-  else if (d.radar) { const k = d.radar; if (k === "week" || k === "day") RD.period = k; else if (k.startsWith("more:")) RD.more[k.slice(5)] = true; else RD[k] = !RD[k]; renderRadar(); }
+  else if (d.new) { NV.local = RD.local = d.new === "local"; renderNew(); }
+  else if (d.radar) { const k = d.radar; if (k === "week" || k === "day") RD.period = k; else if (k.startsWith("more:")) RD.more[k.slice(5)] = true; else RD[k] = !RD[k]; NV.local = RD.local; renderRadar(); }
   else if (d.act === "origins") openOrigins();
   else if (d.act === "clear") { resetFilters(); S.sort = $("sort").value = "asc"; render(true); }
   else if (d.act === "retry") load(true);
@@ -1046,12 +1077,15 @@ document.addEventListener("click", e => {
     const id = b.closest("[data-id]")?.dataset.id, lib = !!b.closest("#libList"), sec = b.closest("[data-section]")?.dataset.section;
     const t = (lib ? library : sec ? sectionList(sec) : S.chart?.tracks || []).find(x => x.id === id); if (!t) return;
     const queue = lib ? [...library] : sec ? sectionList(sec) : filtered();
-    if (d.act === "info") openSong(t, (lib || sec === "genre") && COUNTRIES[t.cc] ? t.cc : S.cc, queue); else if (d.act === "fav") toggleFav(t); else play(t, queue);
+    if (d.act === "info") openSong(t, (lib || sec === "genre" || sec === "search") && COUNTRIES[t.cc] ? t.cc : S.cc, queue); else if (d.act === "fav") toggleFav(t); else play(t, queue);
   }
 });
 addEventListener("hashchange", () => { readRoute(); showView(); });
 $("refresh").onclick = () => load(true);
 $("source").onchange = e => { S.src = e.target.value; store.set("src", S.src); S.chart = null; load(); };
+$("homeQ").oninput = e => { W.q = e.target.value; W.all = false; renderSearch(); };
+/* El logotipo vuelve al inicio desde cero, sin la búsqueda anterior. */
+$("marca").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; W.q = $("homeQ").value = ""; renderSearch(); });
 $("genreRel").onchange = e => { W.rel = e.target.value; W.more = false; renderGenre(); };
 $("month").onchange = e => { const all = S.chart.month.all; S.month = e.target.value === all[0] ? null : e.target.value; S.chart = null; load(); };
 $("q").oninput = e => { S.q = e.target.value; renderPodium(false); renderDiscover(); renderList(false); };
@@ -1094,8 +1128,8 @@ $("about").innerHTML = `<h2 class="wide font-extrabold text-xl">Fuentes de datos
   <p><strong class="text-fg">Los dos rankings de cada país.</strong> «Top 50 general» son las 50 canciones más escuchadas en Spotify. La vista de artistas locales recorre el Top 200 del mismo país y deja hasta 50 canciones de artistas cuyo origen está confirmado. En Perú el total no siempre llega a 50. Los datos vienen de kworb.net, que publica con uno o dos días de retraso, y un proceso automático los recoge cada día.</p>
   <p><strong class="text-fg">Semanal y mensual.</strong> El semanal es el Top 200 que Spotify publica cada semana, de viernes a jueves. Spotify no publica un ranking mensual, así que el mensual se calcula aquí sumando las reproducciones de cada día del mes natural. Los días en que una canción queda fuera del Top 200 no suman. Los días se guardan desde el 25 de diciembre de 2026 (desde el 26 en Indonesia y Filipinas), así que enero de 2027 es el primer mes que puede estar completo. Los meses cerrados quedan disponibles para consultarlos.</p>
   <p><strong class="text-fg">Géneros en el inicio.</strong> Reúnen el Top 200 diario de los seis países. Una canción puede estar en varios géneros. El orden es el mejor puesto que tiene en cualquiera de los países, no su número total de reproducciones. Power Metal, Gothic Metal y Symphonic Metal casi no entran en el Top 200, así que su lista es otra: las canciones más populares en Deezer, en todo el mundo, de los artistas que la comunidad de MusicBrainz clasifica en cada subgénero, más sus lanzamientos del último año. Si la grabación es bastante anterior al disco, la fecha es de una reedición y no se muestra.</p>
-  <p><strong class="text-fg">Novedades.</strong> Son las canciones del Top 200 diario lanzadas en los últimos 90 días, según la fecha de Apple o Deezer. Si una canción ya estaba en las listas antes de esa fecha, la fecha es de una reedición o de un álbum posterior, así que no se muestra.</p>
-  <p><strong class="text-fg">Radar.</strong> Usa el Top 200 completo. Las subidas son respecto al día anterior o, cuando hay historial suficiente, a siete días antes. El historial empieza el 25 de diciembre de 2026 y, en Indonesia, un día después.</p>
+  <p><strong class="text-fg">Recién lanzadas.</strong> Son las canciones del Top 200 diario lanzadas en los últimos 90 días, según la fecha de Apple o Deezer. Si una canción ya estaba en las listas antes de esa fecha, la fecha es de una reedición o de un álbum posterior, así que no se muestra.</p>
+  <p><strong class="text-fg">Suben y entran.</strong> Usa el Top 200 completo. Las subidas son respecto al día anterior o, cuando hay historial suficiente, a siete días antes. El historial empieza el 25 de diciembre de 2026 y, en Indonesia, un día después.</p>
   <p><strong class="text-fg">iTunes.</strong> Se consulta en directo para todos los países menos Corea del Sur, y ordena por ventas, no por reproducciones.</p>
   <p><strong class="text-fg">Apple Music.</strong> Ordena por reproducciones y también se recoge cada día.</p>
   <p><strong class="text-fg">Deezer.</strong> Está disponible en directo, pero en Japón, Corea del Sur, Perú, Indonesia y Filipinas tiene pocos oyentes y su lista apenas incluye música local.</p>

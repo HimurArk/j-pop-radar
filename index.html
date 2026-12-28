@@ -80,7 +80,6 @@
   <nav class="flex sm:gap-1 rounded-full bg-panel p-1 order-3 xl:order-none w-full xl:w-auto" aria-label="Secciones">
     <button data-view="chart" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer whitespace-nowrap"><span class="inline-flex items-center gap-1.5">Ranking<span id="navCountry" class="inline-flex items-center"></span></span></button>
     <button data-view="new" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer">Novedades</button>
-    <button data-view="radar" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer">Radar</button>
     <button data-view="library" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer whitespace-nowrap"><span class="sm:hidden">Biblioteca</span><span class="max-sm:hidden">Mi biblioteca</span> <span id="libCount" class="max-[399px]:hidden tabular-nums opacity-75"></span></button>
   </nav>
   <button id="cuenta" class="inline-flex items-center justify-center gap-2 h-12 rounded-full border-2 border-accent text-accent hover:bg-accent hover:text-ink text-sm font-semibold cursor-pointer transition-colors shrink-0 px-3 sm:px-5" aria-haspopup="dialog" hidden></button>
@@ -92,12 +91,22 @@
       <h2 class="wide font-black text-3xl sm:text-4xl leading-tight">¿Por dónde empezamos?</h2>
       <div id="homeResume"></div>
     </div>
+    <div class="relative mt-6">
+      <svg viewBox="0 0 24 24" class="size-5 absolute left-5 top-1/2 -translate-y-1/2 text-mute pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg>
+      <input id="homeQ" type="search" class="field w-full h-14! pl-13! text-base!" placeholder="Busca una canción o un artista" aria-label="Buscar una canción o un artista en todos los países" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div id="homeResults" hidden>
+      <p id="homeFound" class="mt-5 text-sm text-soft max-w-prose" aria-live="polite"></p>
+      <div id="homeList" class="mt-3"></div>
+    </div>
+    <div id="homeBrowse">
     <h3 class="wide font-extrabold text-xl sm:text-2xl mt-8">Explorar por país</h3>
     <p id="homeDay" class="mt-1.5 text-sm text-soft">Cada país, con su número 1 en Spotify.</p>
     <div id="homeCountries" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
     <h3 class="wide font-extrabold text-xl sm:text-2xl mt-10">Explorar por género</h3>
     <p id="homeGenreNote" class="mt-1.5 text-sm text-soft max-w-prose">Las canciones de los seis países, juntas.</p>
     <div id="homeGenres" class="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3"></div>
+    </div>
   </section>
 
   <section id="viewGenre" hidden>
@@ -149,16 +158,18 @@
     <ol id="list" class="mt-2 grid gap-1.5"></ol>
   </section>
 
+  <div id="newsHead" hidden>
+    <h2 class="wide font-extrabold text-2xl sm:text-3xl mt-8">Novedades en <span id="newsCountry"></span></h2>
+    <div id="newsTabs" class="mt-4 flex gap-6 sm:gap-8 border-b border-line" role="group" aria-label="Qué novedades ver"></div>
+  </div>
   <section id="viewNew" hidden>
-    <h2 class="wide font-extrabold text-2xl sm:text-3xl mt-8">Canciones nuevas en <span id="newCountry"></span></h2>
-    <p id="newNote" class="mt-2 text-sm text-soft max-w-prose"></p>
+    <p id="newNote" class="mt-5 text-sm text-soft max-w-prose"></p>
     <div id="newChips" class="scroller flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar las novedades"></div>
     <div id="newBody" class="mt-2"></div>
   </section>
 
   <section id="viewRadar" hidden>
-    <h2 class="wide font-extrabold text-2xl sm:text-3xl mt-8">Qué se mueve en <span id="radarCountry"></span></h2>
-    <p id="radarNote" class="mt-2 text-sm text-soft max-w-prose"></p>
+    <p id="radarNote" class="mt-5 text-sm text-soft max-w-prose"></p>
     <div id="radarChips" class="scroller flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar el radar"></div>
     <div id="radarBody" class="mt-2"></div>
   </section>
