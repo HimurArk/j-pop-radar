@@ -1,6 +1,6 @@
 # J-POP RADAR
 
-Rankings musicales de Japón, Corea del Sur, Finlandia y Perú, con artistas locales, fragmentos de audio y un radar de novedades.
+Rankings musicales de Japón, Corea del Sur, Finlandia, Perú e Indonesia, con artistas locales, fragmentos de audio y un radar de novedades.
 
 - **`index.html` y `app.js`**: la app. No necesita servidor ni claves.
 - **`scripts/actualizar.py`**: recoge los datos. Solo usa Python estándar.
