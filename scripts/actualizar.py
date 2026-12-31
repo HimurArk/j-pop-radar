@@ -8,7 +8,8 @@ Cada ejecución:
   4. guarda el ranking del día y el de la semana, el historial y la copia de Apple Music;
   5. guarda el ranking de Apple Music en China, donde no hay Spotify;
   6. pide a Deezer las canciones más populares de los subgéneros de metal;
-  7. anota las reproducciones del día y suma las de cada mes natural.
+  7. guarda lo más comprado en iTunes con las etiquetas Anime y Videojuegos;
+  8. anota las reproducciones del día y suma las de cada mes natural.
 
 Si una fuente falla, se conserva lo último que se guardó. Nunca se rellenan datos inventados.
 """
@@ -34,6 +35,8 @@ DIAS_HISTORIAL = 60
 DIAS_TOLERADOS = 2  # días que pueden faltar en un mes para comparar con él
 DIAS_MARGEN = 2     # diferencia admitida entre el lanzamiento y la primera aparición en una lista
 SUBGENEROS = {"power-metal": "power metal", "gothic-metal": "gothic metal", "symphonic-metal": "symphonic metal", "heavy-metal": "heavy metal"}
+ETIQUETAS_ITUNES = {"anime": 29, "game": 100032}   # géneros oficiales de iTunes: Anime, y Bandas sonoras > Videojuegos
+TIENDAS_ITUNES = ["pe", "mx", "ar", "br", "fi", "id", "ph", "jp"]   # en Corea y China iTunes no publica ventas. El título sale de la primera
 POR_ARTISTA = 3           # canciones de cada artista en la lista de un subgénero
 REPETIDA = re.compile(r"\b(live|en vivo|ao vivo|remaster\w*|re-?issue|anniversary|instrumental|karaoke|demos?|acoustic|orchestral|remix\w*)\b", re.I)
 REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró
@@ -459,6 +462,45 @@ def actualizar_subgenero(clave, elegidos, fechas):
     print(f"{clave}: {len(populares)} canciones populares y {len(nuevas)} nuevas de {len(elegidos) - fallos} artistas")
 
 
+# ───────────── 7. Anime y videojuegos ─────────────
+def actualizar_anime():
+    """Las canciones más compradas en iTunes con cada etiqueta, con su puesto en cada país. Casi ninguna entra en los
+    rankings generales, y Spotify y Deezer no tienen una etiqueta propia para ellas."""
+    def lista(pedido):
+        tipo, cc = pedido
+        try:
+            d = pedir_json(f"https://itunes.apple.com/{cc}/rss/topsongs/limit=100/genre={ETIQUETAS_ITUNES[tipo]}/json")["feed"].get("entry", [])
+            return d if isinstance(d, list) else [d]
+        except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError, KeyError):
+            return None
+    pedidos = [(tipo, cc) for tipo in ETIQUETAS_ITUNES for cc in TIENDAS_ITUNES]
+    with ThreadPoolExecutor(3) as grupo:
+        listas = list(grupo.map(lista, pedidos))
+    if sum(not x for x in listas) > 3:
+        raise ValueError("iTunes no respondió para varios países")
+    por_id, por_nombre, tracks = {}, {}, []
+    for (tipo, cc), entradas in zip(pedidos, listas):
+        for n, e in enumerate(entradas or [], 1):
+            clave, titulo, artista = e["id"]["attributes"]["im:id"], e["im:name"]["label"], e["im:artist"]["label"]
+            nombre = (tipo, norm(titulo), norm(artista))
+            c = por_id.get(clave) or por_nombre.get(nombre)
+            if c is None:
+                fecha = (e.get("im:releaseDate") or {}).get("label", "")[:10]   # el 1 de enero es un relleno de Apple cuando no sabe el día
+                enlaces = e["link"] if isinstance(e["link"], list) else [e["link"]]
+                id_artista = re.search(r"/(?:id)?(\d+)(?:\?|$)", (e["im:artist"].get("attributes") or {}).get("href", ""))
+                c = {"apple": clave, "title": titulo, "artists": [["a" + id_artista[1] if id_artista else "", artista]], "kind": tipo, "pos": {},
+                     "album": ((e.get("im:collection") or {}).get("im:name") or {}).get("label", ""), "cover": e["im:image"][-1]["label"],
+                     "preview": next((x["attributes"]["href"] for x in enlaces if "audio" in x["attributes"].get("type", "")), ""),
+                     "release": "" if fecha.endswith("-01-01") else fecha, "url": e["id"]["label"]}
+                tracks.append(c)
+            por_id[clave] = por_nombre[nombre] = c
+            c["pos"].setdefault(cc, n)
+    # Primero las que se compran en más países y, a igualdad, por su mejor puesto.
+    tracks.sort(key=lambda c: (-len(c["pos"]), min(c["pos"].values())))
+    guardar("generos/anime.json", {"dia": dt.date.today().isoformat(), "tracks": tracks})
+    print("anime y videojuegos:", dict(Counter(c["kind"] for c in tracks)))
+
+
 # ───────────── Programa ─────────────
 def main():
     p = argparse.ArgumentParser(description="Actualiza los datos de Music Radar")
@@ -534,6 +576,11 @@ def main():
         except Exception as e:
             avisos.append(f"{clave}: subgénero no actualizado ({e})")
     guardar("fechas.json", fechas)
+
+    try:
+        actualizar_anime()
+    except Exception as e:
+        avisos.append(f"Anime y videojuegos no actualizados ({e})")
 
     for a in avisos:
         print("::warning::" + a)
