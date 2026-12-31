@@ -35,7 +35,7 @@ DIAS_HISTORIAL = 60
 DIAS_TOLERADOS = 2  # días que pueden faltar en un mes para comparar con él
 DIAS_MARGEN = 2     # diferencia admitida entre el lanzamiento y la primera aparición en una lista
 SUBGENEROS = {"power-metal": "power metal", "gothic-metal": "gothic metal", "symphonic-metal": "symphonic metal", "heavy-metal": "heavy metal"}
-ETIQUETAS_ITUNES = {"anime": 29, "game": 100032}   # géneros oficiales de iTunes: Anime, y Bandas sonoras > Videojuegos
+ETIQUETAS_ITUNES = {"anime": 29, "videojuegos": 100032}   # géneros oficiales de iTunes: Anime, y Bandas sonoras > Videojuegos
 TIENDAS_ITUNES = ["pe", "mx", "ar", "br", "fi", "id", "ph", "jp"]   # en Corea y China iTunes no publica ventas. El título sale de la primera
 POR_ARTISTA = 3           # canciones de cada artista en la lista de un subgénero
 REPETIDA = re.compile(r"\b(live|en vivo|ao vivo|remaster\w*|re-?issue|anniversary|instrumental|karaoke|demos?|acoustic|orchestral|remix\w*)\b", re.I)
@@ -488,7 +488,7 @@ def actualizar_anime():
                 fecha = (e.get("im:releaseDate") or {}).get("label", "")[:10]   # el 1 de enero es un relleno de Apple cuando no sabe el día
                 enlaces = e["link"] if isinstance(e["link"], list) else [e["link"]]
                 id_artista = re.search(r"/(?:id)?(\d+)(?:\?|$)", (e["im:artist"].get("attributes") or {}).get("href", ""))
-                c = {"apple": clave, "title": titulo, "artists": [["a" + id_artista[1] if id_artista else "", artista]], "kind": tipo, "pos": {},
+                c = {"apple": clave, "title": titulo, "artists": [["a" + id_artista[1] if id_artista else "", artista]], "tipo": tipo, "pos": {},
                      "album": ((e.get("im:collection") or {}).get("im:name") or {}).get("label", ""), "cover": e["im:image"][-1]["label"],
                      "preview": next((x["attributes"]["href"] for x in enlaces if "audio" in x["attributes"].get("type", "")), ""),
                      "release": "" if fecha.endswith("-01-01") else fecha, "url": e["id"]["label"]}
@@ -497,8 +497,10 @@ def actualizar_anime():
             c["pos"].setdefault(cc, n)
     # Primero las que se compran en más países y, a igualdad, por su mejor puesto.
     tracks.sort(key=lambda c: (-len(c["pos"]), min(c["pos"].values())))
-    guardar("generos/anime.json", {"dia": dt.date.today().isoformat(), "tracks": tracks})
-    print("anime y videojuegos:", dict(Counter(c["kind"] for c in tracks)))
+    for tipo in ETIQUETAS_ITUNES:
+        suyas = [{k: v for k, v in c.items() if k != "tipo"} for c in tracks if c["tipo"] == tipo]
+        guardar(f"generos/{tipo}.json", {"dia": dt.date.today().isoformat(), "tracks": suyas})
+        print(f"{tipo}: {len(suyas)} canciones")
 
 
 # ───────────── Programa ─────────────
