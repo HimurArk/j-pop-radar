@@ -765,6 +765,402 @@
         "JP"
       ],
       "votos": 2
+    },
+    {
+      "mbid": "bbd0fd67-84d8-4291-bc19-40d83f4998e0",
+      "deezer": 337311,
+      "nombre": "Hibria",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "2d830c4f-b36a-4e8c-a2b6-14b628091979",
+      "deezer": 4999878,
+      "nombre": "Maestrick",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "69b907ad-f897-4461-8d66-6592843b2ca2",
+      "deezer": 765874,
+      "nombre": "Andre Matos",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "399bc22c-2ad4-445f-b51b-ba5eb90696cc",
+      "deezer": 368351222,
+      "nombre": "Dragonheart",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "abada983-c975-48c7-8177-ffa98390c5e7",
+      "deezer": 324968431,
+      "nombre": "Álfar Quest",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "78a30bfe-0dd3-4fbf-a6e6-4914da5c2910",
+      "deezer": 7380374,
+      "nombre": "Tierramystica",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "fbc256d6-d717-4768-9dfd-ac6dea6d36ed",
+      "deezer": 1097,
+      "nombre": "Beto Vázquez Infinity",
+      "paises": [
+        "AR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "6ddcf917-fc92-4194-848d-3094a70acf22",
+      "deezer": 134451,
+      "nombre": "Mighty Thor",
+      "paises": [
+        "MX"
+      ],
+      "votos": 2
+    }
+  ],
+  "symphonic-metal": [
+    {
+      "mbid": "00a9f935-ba93-4fc8-a33a-993abe9c936b",
+      "deezer": 1026,
+      "nombre": "Nightwish",
+      "paises": [
+        "FI"
+      ],
+      "votos": 33
+    },
+    {
+      "mbid": "eace2373-31c8-4aba-9a5c-7bce22dd140a",
+      "deezer": 1073,
+      "nombre": "Within Temptation",
+      "paises": [
+        "NL"
+      ],
+      "votos": 24
+    },
+    {
+      "mbid": "21985b14-1b0d-44fe-b357-310b29bba510",
+      "deezer": 1343,
+      "nombre": "Epica",
+      "paises": [
+        "NL"
+      ],
+      "votos": 23
+    },
+    {
+      "mbid": "788ad31c-bf0c-4a31-83f8-b8b130d79c76",
+      "deezer": 912,
+      "nombre": "Apocalyptica",
+      "paises": [
+        "FI"
+      ],
+      "votos": 18
+    },
+    {
+      "mbid": "c6b0db5a-d750-4ed8-9caa-ddcfb75dcb0a",
+      "deezer": 4018,
+      "nombre": "Therion",
+      "paises": [
+        "SE"
+      ],
+      "votos": 12
+    },
+    {
+      "mbid": "9b707faa-500f-4ea8-a433-40e0b328a57d",
+      "deezer": 3081,
+      "nombre": "Leaves' Eyes",
+      "paises": [
+        "DE"
+      ],
+      "votos": 9
+    },
+    {
+      "mbid": "4e0dffde-ad2d-45b7-9c75-d57ce55de061",
+      "deezer": 12061,
+      "nombre": "Rhapsody of Fire",
+      "paises": [
+        "IT"
+      ],
+      "votos": 9
+    },
+    {
+      "mbid": "656a0800-3a2b-47ed-a3ff-1e2908fdd2ff",
+      "deezer": 8009,
+      "nombre": "Xandria",
+      "paises": [
+        "DE"
+      ],
+      "votos": 9
+    },
+    {
+      "mbid": "2ecbc483-dee4-442f-8ce7-f3ab31c73f87",
+      "deezer": 4754,
+      "nombre": "Avantasia",
+      "paises": [
+        "DE"
+      ],
+      "votos": 8
+    },
+    {
+      "mbid": "24ac23ce-93a2-4605-adb3-c59f1147a245",
+      "deezer": 4631,
+      "nombre": "Visions of Atlantis",
+      "paises": [
+        "AT"
+      ],
+      "votos": 8
+    },
+    {
+      "mbid": "6b966946-5274-4e3d-aabb-7563814d805f",
+      "deezer": 1101,
+      "nombre": "After Forever",
+      "paises": [
+        "NL"
+      ],
+      "votos": 8
+    },
+    {
+      "mbid": "82fc8db0-f366-4029-b6ba-e148b3639ef9",
+      "deezer": 1955,
+      "nombre": "Edenbridge",
+      "paises": [
+        "AT"
+      ],
+      "votos": 7
+    },
+    {
+      "mbid": "2449300a-6ca7-45da-8102-22789d256475",
+      "deezer": 3040,
+      "nombre": "Kamelot",
+      "paises": [
+        "US"
+      ],
+      "votos": 7
+    },
+    {
+      "mbid": "f9cfdf4e-a437-42f0-a9ff-f6a598fa803d",
+      "deezer": 3719401,
+      "nombre": "Ad Infinitum",
+      "paises": [
+        "CH"
+      ],
+      "votos": 6
+    },
+    {
+      "mbid": "48cb4248-889d-45ed-8462-acb29c002a8d",
+      "deezer": 447070,
+      "nombre": "Fleshgod Apocalypse",
+      "paises": [
+        "IT"
+      ],
+      "votos": 6
+    },
+    {
+      "mbid": "9f18016f-f0af-4a56-9e58-035c1916a8f3",
+      "deezer": 7308658,
+      "nombre": "Beyond The Black",
+      "paises": [
+        "DE"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "1fd8c24b-eaf3-4ee2-9931-b8130099d789",
+      "deezer": 110592,
+      "nombre": "Tarja Turunen",
+      "paises": [
+        "FI"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "87f8cdb8-bea9-4460-978f-f76e0f1b9a5b",
+      "deezer": 2648951,
+      "nombre": "Luca Turilli's Rhapsody",
+      "paises": [
+        "IT"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "45c3fd3c-27ab-4633-b01b-f138d14defec",
+      "deezer": 7837046,
+      "nombre": "Imperial Age",
+      "paises": [
+        "RU"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "f74812a1-945e-4b72-915a-e1c2d977370e",
+      "deezer": 12943357,
+      "nombre": "Seven Spires",
+      "paises": [
+        "US"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "466097fa-c858-4006-8140-d7f419d47ea2",
+      "deezer": 803372,
+      "nombre": "Amberian Dawn",
+      "paises": [
+        "FI"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "ad6f1484-1da9-49c5-b9ab-fa136a7ebea1",
+      "deezer": 5253,
+      "nombre": "Stream of Passion",
+      "paises": [
+        "NL"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "737e886f-a1e4-49ac-a229-0ed5a72e5e45",
+      "deezer": 12300024,
+      "nombre": "Blackbriar",
+      "paises": [
+        "NL"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "24a09342-a9f8-47a8-8f1c-5efc5bf65b85",
+      "deezer": 2710121,
+      "nombre": "Dragony",
+      "paises": [
+        "AT"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "114a7dd2-00bb-4666-a650-367a2fb08b35",
+      "deezer": 12249836,
+      "nombre": "Aephanemer",
+      "paises": [
+        "FR"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "ff44857a-5f7b-45e5-b1c3-aa76f98ce6b4",
+      "deezer": 10860,
+      "nombre": "Battlelore",
+      "paises": [],
+      "votos": 3
+    },
+    {
+      "mbid": "9aa7cba4-156c-4911-a594-7abc81b41bc9",
+      "deezer": 1446148,
+      "nombre": "Ancient Bards",
+      "paises": [
+        "IT"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "e1fa99a5-b761-45ab-b0bd-71cd6f2718d4",
+      "deezer": 2088,
+      "nombre": "Luca Turilli",
+      "paises": [
+        "IT"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "4ea2fd64-834c-4d78-8f4c-2a900c439031",
+      "deezer": 4017,
+      "nombre": "Haggard",
+      "paises": [
+        "DE"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "2105dbe1-1b52-4f48-8279-d4781a4ae637",
+      "deezer": 7838634,
+      "nombre": "Charlotte Wessels",
+      "paises": [
+        "NL"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "af575064-0f47-42d3-abb5-6d07ae292e55",
+      "deezer": 259323,
+      "nombre": "Ex Deo",
+      "paises": [
+        "CA"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "8b848759-779b-4069-bb5c-b4d2b725b4f8",
+      "deezer": 648547,
+      "nombre": "Brymir",
+      "paises": [
+        "FI"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "005bb5b3-a33b-426c-8972-95f03b29e7dc",
+      "deezer": 392590,
+      "nombre": "ReVamp",
+      "paises": [
+        "NL"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "7244f99c-e056-412c-836d-b3933bb51229",
+      "deezer": 5332498,
+      "nombre": "Marko Hietala",
+      "paises": [
+        "FI"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "a6fd2c10-cc3e-41f2-8323-28851e6a48f0",
+      "deezer": 14633177,
+      "nombre": "Unlucky Morpheus",
+      "paises": [
+        "JP"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "9ca2d05c-6e80-42aa-82a2-f480c6c21e0a",
+      "deezer": 10018306,
+      "nombre": "Ravenia",
+      "paises": [
+        "FI"
+      ],
+      "votos": 2
     }
   ],
   "gothic-metal": [
@@ -1111,326 +1507,1031 @@
       "votos": 2
     }
   ],
-  "symphonic-metal": [
+  "heavy-metal": [
     {
-      "mbid": "00a9f935-ba93-4fc8-a33a-993abe9c936b",
-      "deezer": 1026,
-      "nombre": "Nightwish",
+      "mbid": "ca891d65-d9b0-4258-89f7-e6ba29d83767",
+      "deezer": 931,
+      "nombre": "Iron Maiden",
       "paises": [
-        "FI"
+        "GB"
       ],
-      "votos": 33
+      "votos": 54
     },
     {
-      "mbid": "eace2373-31c8-4aba-9a5c-7bce22dd140a",
-      "deezer": 1073,
-      "nombre": "Within Temptation",
+      "mbid": "5182c1d9-c7d2-4dad-afa0-ccfeada921a8",
+      "deezer": 647,
+      "nombre": "Black Sabbath",
       "paises": [
-        "NL"
+        "GB"
       ],
-      "votos": 24
+      "votos": 54
     },
     {
-      "mbid": "21985b14-1b0d-44fe-b357-310b29bba510",
-      "deezer": 1343,
-      "nombre": "Epica",
+      "mbid": "65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab",
+      "deezer": 119,
+      "nombre": "Metallica",
       "paises": [
-        "NL"
+        "US"
+      ],
+      "votos": 41
+    },
+    {
+      "mbid": "6b335658-22c8-485d-93de-0bc29a1d0349",
+      "deezer": 533,
+      "nombre": "Judas Priest",
+      "paises": [
+        "GB"
+      ],
+      "votos": 30
+    },
+    {
+      "mbid": "8aa5b65a-5b3c-4029-92bf-47a544356934",
+      "deezer": 823,
+      "nombre": "Ozzy Osbourne",
+      "paises": [
+        "GB"
       ],
       "votos": 23
     },
     {
-      "mbid": "788ad31c-bf0c-4a31-83f8-b8b130d79c76",
-      "deezer": 912,
-      "nombre": "Apocalyptica",
+      "mbid": "57961a97-3796-4bf7-9f02-a985a8979ae9",
+      "deezer": 2996,
+      "nombre": "Motörhead",
       "paises": [
-        "FI"
+        "GB"
       ],
-      "votos": 18
+      "votos": 21
     },
     {
-      "mbid": "c6b0db5a-d750-4ed8-9caa-ddcfb75dcb0a",
-      "deezer": 4018,
-      "nombre": "Therion",
+      "mbid": "c55193fb-f5d2-4839-a263-4c044fca1456",
+      "deezer": 3038,
+      "nombre": "Dio",
+      "paises": [
+        "US"
+      ],
+      "votos": 16
+    },
+    {
+      "mbid": "2bcf2e02-5bc3-4c76-bf76-41126cb11444",
+      "deezer": 8506054,
+      "nombre": "Ghost",
       "paises": [
         "SE"
+      ],
+      "votos": 16
+    },
+    {
+      "mbid": "171cbc8f-8ab3-4aec-9916-f0bdbe26bb79",
+      "deezer": 3016,
+      "nombre": "W.A.S.P.",
+      "paises": [
+        "US"
+      ],
+      "votos": 14
+    },
+    {
+      "mbid": "41f4d85a-0bd7-4602-a3e3-8c47f36efb0a",
+      "deezer": 5761,
+      "nombre": "Accept",
+      "paises": [
+        "DE"
+      ],
+      "votos": 13
+    },
+    {
+      "mbid": "7249b899-8db8-43e7-9e6e-22f1e736024e",
+      "deezer": 2557,
+      "nombre": "Def Leppard",
+      "paises": [
+        "GB"
       ],
       "votos": 12
     },
     {
-      "mbid": "9b707faa-500f-4ea8-a433-40e0b328a57d",
-      "deezer": 3081,
-      "nombre": "Leaves' Eyes",
+      "mbid": "bbd80354-597e-4d53-94e4-92b3a7cb8f2c",
+      "deezer": 8552,
+      "nombre": "Saxon",
       "paises": [
-        "DE"
+        "GB"
+      ],
+      "votos": 12
+    },
+    {
+      "mbid": "deeea939-7f89-4762-b09f-79269cd70d3b",
+      "deezer": 6016,
+      "nombre": "Queensrÿche",
+      "paises": [
+        "US"
+      ],
+      "votos": 12
+    },
+    {
+      "mbid": "00eeed6b-5897-4359-8347-b8cd28375331",
+      "deezer": 5530,
+      "nombre": "Manowar",
+      "paises": [
+        "US"
+      ],
+      "votos": 12
+    },
+    {
+      "mbid": "4bb4e4e4-5f66-4509-98af-62dbb90c45c5",
+      "deezer": 2127,
+      "nombre": "Disturbed",
+      "paises": [
+        "US"
+      ],
+      "votos": 11
+    },
+    {
+      "mbid": "00565b31-14a3-4913-bd22-385eb40dd13c",
+      "deezer": 5831,
+      "nombre": "King Diamond",
+      "paises": [
+        "DK"
+      ],
+      "votos": 10
+    },
+    {
+      "mbid": "1f36a3a2-9687-4819-ac55-54d7ff0b8b88",
+      "deezer": 4237485,
+      "nombre": "Ария",
+      "paises": [
+        "RU"
       ],
       "votos": 9
     },
     {
-      "mbid": "4e0dffde-ad2d-45b7-9c75-d57ce55de061",
-      "deezer": 12061,
-      "nombre": "Rhapsody of Fire",
+      "mbid": "541f16f5-ad7a-428e-af89-9fa1b16d3c9c",
+      "deezer": 2969,
+      "nombre": "Pantera",
       "paises": [
-        "IT"
+        "US"
       ],
       "votos": 9
     },
     {
-      "mbid": "656a0800-3a2b-47ed-a3ff-1e2908fdd2ff",
-      "deezer": 8009,
-      "nombre": "Xandria",
+      "mbid": "22a1f4d7-81ff-4216-ac06-3387da6bc118",
+      "deezer": 536,
+      "nombre": "Machine Head",
       "paises": [
-        "DE"
-      ],
-      "votos": 9
-    },
-    {
-      "mbid": "2ecbc483-dee4-442f-8ce7-f3ab31c73f87",
-      "deezer": 4754,
-      "nombre": "Avantasia",
-      "paises": [
-        "DE"
+        "US"
       ],
       "votos": 8
     },
     {
-      "mbid": "24ac23ce-93a2-4605-adb3-c59f1147a245",
-      "deezer": 4631,
-      "nombre": "Visions of Atlantis",
+      "mbid": "9b137ab6-5987-4606-989b-183cdb2d3e50",
+      "deezer": 1067,
+      "nombre": "Mercyful Fate",
       "paises": [
-        "AT"
+        "DK"
       ],
       "votos": 8
     },
     {
-      "mbid": "6b966946-5274-4e3d-aabb-7563814d805f",
-      "deezer": 1101,
-      "nombre": "After Forever",
-      "paises": [
-        "NL"
-      ],
-      "votos": 8
-    },
-    {
-      "mbid": "82fc8db0-f366-4029-b6ba-e148b3639ef9",
-      "deezer": 1955,
-      "nombre": "Edenbridge",
-      "paises": [
-        "AT"
-      ],
-      "votos": 7
-    },
-    {
-      "mbid": "2449300a-6ca7-45da-8102-22789d256475",
-      "deezer": 3040,
-      "nombre": "Kamelot",
+      "mbid": "a8e935c6-3fcc-414c-900c-77e8170e7e7c",
+      "deezer": 822,
+      "nombre": "Black Label Society",
       "paises": [
         "US"
       ],
       "votos": 7
     },
     {
-      "mbid": "f9cfdf4e-a437-42f0-a9ff-f6a598fa803d",
-      "deezer": 3719401,
-      "nombre": "Ad Infinitum",
+      "mbid": "d3dd86df-2f57-4a97-8100-d09915343f60",
+      "deezer": 11873,
+      "nombre": "Diamond Head",
       "paises": [
-        "CH"
+        "GB"
+      ],
+      "votos": 7
+    },
+    {
+      "mbid": "c1341251-e2c7-4eae-989c-645f0c22487c",
+      "deezer": 330624,
+      "nombre": "Cirith Ungol",
+      "paises": [
+        "US"
+      ],
+      "votos": 7
+    },
+    {
+      "mbid": "517566c5-3d43-4a81-8f78-9a78f3209e09",
+      "deezer": 424120451,
+      "nombre": "Budgie",
+      "paises": [
+        "GB"
+      ],
+      "votos": 7
+    },
+    {
+      "mbid": "484a1d40-0fb9-4768-acff-b570cedaacb4",
+      "deezer": 249308,
+      "nombre": "Heaven & Hell",
+      "paises": [
+        "US"
+      ],
+      "votos": 7
+    },
+    {
+      "mbid": "abf5f674-dbad-4219-b3ad-dbd6fb163c8e",
+      "deezer": 5796,
+      "nombre": "HammerFall",
+      "paises": [
+        "SE"
       ],
       "votos": 6
     },
     {
-      "mbid": "48cb4248-889d-45ed-8462-acb29c002a8d",
-      "deezer": 447070,
-      "nombre": "Fleshgod Apocalypse",
+      "mbid": "7e8571b1-7c5a-4739-bc51-73d422ee9d74",
+      "deezer": 158710,
+      "nombre": "Five Finger Death Punch",
       "paises": [
-        "IT"
+        "US"
       ],
       "votos": 6
     },
     {
-      "mbid": "9f18016f-f0af-4a56-9e58-035c1916a8f3",
-      "deezer": 7308658,
-      "nombre": "Beyond The Black",
+      "mbid": "ed114045-8462-4b49-89ae-527fa2544a2b",
+      "deezer": 3798,
+      "nombre": "Grave Digger",
+      "paises": [
+        "DE"
+      ],
+      "votos": 6
+    },
+    {
+      "mbid": "09830e79-cc8d-422f-ae25-6efde4320b73",
+      "deezer": 266681,
+      "nombre": "Metal Church",
+      "paises": [
+        "US"
+      ],
+      "votos": 6
+    },
+    {
+      "mbid": "876f5365-f9a8-4e86-9986-192b75e05aca",
+      "deezer": 1436484,
+      "nombre": "Bloodbound",
+      "paises": [
+        "SE"
+      ],
+      "votos": 6
+    },
+    {
+      "mbid": "f3e5d65a-0510-4dd2-8bfb-0d06e86b6035",
+      "deezer": 11035,
+      "nombre": "Doro",
       "paises": [
         "DE"
       ],
       "votos": 5
     },
     {
-      "mbid": "1fd8c24b-eaf3-4ee2-9931-b8130099d789",
-      "deezer": 110592,
-      "nombre": "Tarja Turunen",
+      "mbid": "50698127-f6f4-4c0c-8010-db98c21100e1",
+      "deezer": 1779,
+      "nombre": "Bruce Dickinson",
+      "paises": [
+        "GB"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "09ade3bd-b110-4277-b923-7dc32e6a3f92",
+      "deezer": 5294,
+      "nombre": "Dokken",
+      "paises": [
+        "US"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "ca04e657-2ffc-4949-9150-cb43d9f231e2",
+      "deezer": 6858051,
+      "nombre": "Riot V",
+      "paises": [
+        "US"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "5c6acb91-4b9b-4245-b92f-e817295c4ed0",
+      "deezer": 5732,
+      "nombre": "Quiet Riot",
+      "paises": [
+        "US"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "74b86100-7414-4b64-b386-a48270a9bb02",
+      "deezer": 138734,
+      "nombre": "Virgin Steele",
+      "paises": [
+        "US"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "89621490-e0ef-4915-8b1f-6ad57dba3d7a",
+      "deezer": 16108,
+      "nombre": "Stryper",
+      "paises": [
+        "US"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "fa7dae50-95f8-434b-af06-c8cdb3c9471a",
+      "deezer": 393935,
+      "nombre": "Blaze Bayley",
+      "paises": [
+        "GB"
+      ],
+      "votos": 5
+    },
+    {
+      "mbid": "d0cb5651-e1f2-4ffb-8ae1-b4b263af75fa",
+      "deezer": 400967,
+      "nombre": "Battle Beast",
       "paises": [
         "FI"
       ],
       "votos": 5
     },
     {
-      "mbid": "87f8cdb8-bea9-4460-978f-f76e0f1b9a5b",
-      "deezer": 2648951,
-      "nombre": "Luca Turilli's Rhapsody",
+      "mbid": "3fef3bbc-53eb-46f8-8679-980d0c943c34",
+      "deezer": 6748,
+      "nombre": "U.D.O.",
       "paises": [
-        "IT"
+        "DE"
       ],
-      "votos": 5
+      "votos": 4
     },
     {
-      "mbid": "45c3fd3c-27ab-4633-b01b-f138d14defec",
-      "deezer": 7837046,
-      "nombre": "Imperial Age",
+      "mbid": "b4854d3a-2678-4f0b-8024-ea78e5c32800",
+      "deezer": 59914,
+      "nombre": "Raven",
+      "paises": [
+        "GB"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "a46a8ac0-5179-4790-ad77-1e0c1a843989",
+      "deezer": 8557,
+      "nombre": "Pretty Maids",
+      "paises": [
+        "DK"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "8925a01a-8608-411d-a90b-f3a52d061208",
+      "deezer": 2118,
+      "nombre": "Danzig",
+      "paises": [
+        "US"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "c87ddc3a-a8f4-4764-9c07-978fb5c8bf33",
+      "deezer": 4850,
+      "nombre": "Impellitteri",
+      "paises": [
+        "US"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "8ac580bd-5b33-4ee3-83df-8d406908e300",
+      "deezer": 242475,
+      "nombre": "Armored Saint",
+      "paises": [
+        "US"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "32567eb3-aeca-467f-8b89-a69b11fcb781",
+      "deezer": 4807,
+      "nombre": "Primal Fear",
+      "paises": [
+        "DE"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "4591ea10-e654-4cfc-9615-56987c5bcbfe",
+      "deezer": 10877,
+      "nombre": "Axel Rudi Pell",
+      "paises": [
+        "DE"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "4753fcb7-9270-493a-974d-8daca4e49125",
+      "deezer": 13953,
+      "nombre": "Volbeat",
+      "paises": [
+        "DK"
+      ],
+      "votos": 4
+    },
+    {
+      "mbid": "76f95aaa-9be1-47a1-8db8-731cb77cf938",
+      "deezer": 7078873,
+      "nombre": "Кипелов",
       "paises": [
         "RU"
       ],
       "votos": 4
     },
     {
-      "mbid": "f74812a1-945e-4b72-915a-e1c2d977370e",
-      "deezer": 12943357,
-      "nombre": "Seven Spires",
+      "mbid": "803824ee-a322-4c5e-bfbf-b95bcc16365a",
+      "deezer": 331450,
+      "nombre": "Lovebites",
       "paises": [
-        "US"
+        "JP"
       ],
       "votos": 4
     },
     {
-      "mbid": "466097fa-c858-4006-8140-d7f419d47ea2",
-      "deezer": 803372,
-      "nombre": "Amberian Dawn",
+      "mbid": "35aaf2e1-50fa-4bb6-9e12-1b8bbdeca266",
+      "deezer": 12466006,
+      "nombre": "Burning Witches",
       "paises": [
-        "FI"
+        "CH"
       ],
       "votos": 4
     },
     {
-      "mbid": "ad6f1484-1da9-49c5-b9ab-fa136a7ebea1",
-      "deezer": 5253,
-      "nombre": "Stream of Passion",
+      "mbid": "7693ec92-05d7-40af-a686-513bc24c7e11",
+      "deezer": 390769,
+      "nombre": "Enforcer",
       "paises": [
-        "NL"
+        "SE"
       ],
       "votos": 4
     },
     {
-      "mbid": "737e886f-a1e4-49ac-a229-0ed5a72e5e45",
-      "deezer": 12300024,
-      "nombre": "Blackbriar",
+      "mbid": "dfc69b1e-94b8-4b45-8cf2-04d388c74677",
+      "deezer": 420015,
+      "nombre": "Cloven Hoof",
       "paises": [
-        "NL"
+        "GB"
       ],
       "votos": 4
     },
     {
-      "mbid": "24a09342-a9f8-47a8-8f1c-5efc5bf65b85",
-      "deezer": 2710121,
-      "nombre": "Dragony",
+      "mbid": "e67352bb-209e-44ff-87b7-81ec193808da",
+      "deezer": 176301517,
+      "nombre": "Portrait",
       "paises": [
-        "AT"
+        "SE"
       ],
-      "votos": 3
+      "votos": 4
     },
     {
-      "mbid": "114a7dd2-00bb-4666-a650-367a2fb08b35",
-      "deezer": 12249836,
-      "nombre": "Aephanemer",
+      "mbid": "93578c25-0d8d-4220-b25c-0005482669a8",
+      "deezer": 5821233,
+      "nombre": "Lords of Black",
       "paises": [
-        "FR"
+        "ES"
       ],
-      "votos": 3
+      "votos": 4
     },
     {
-      "mbid": "ff44857a-5f7b-45e5-b1c3-aa76f98ce6b4",
-      "deezer": 10860,
-      "nombre": "Battlelore",
-      "paises": [],
-      "votos": 3
-    },
-    {
-      "mbid": "9aa7cba4-156c-4911-a594-7abc81b41bc9",
-      "deezer": 1446148,
-      "nombre": "Ancient Bards",
+      "mbid": "f0c73ce2-6fad-49e1-b299-6e3215293161",
+      "deezer": 5426043,
+      "nombre": "Night Laser",
       "paises": [
-        "IT"
+        "DE"
       ],
-      "votos": 3
+      "votos": 4
     },
     {
-      "mbid": "e1fa99a5-b761-45ab-b0bd-71cd6f2718d4",
-      "deezer": 2088,
-      "nombre": "Luca Turilli",
-      "paises": [
-        "IT"
-      ],
-      "votos": 3
-    },
-    {
-      "mbid": "4ea2fd64-834c-4d78-8f4c-2a900c439031",
-      "deezer": 4017,
-      "nombre": "Haggard",
+      "mbid": "2a90aa9c-d2ff-49fd-a8e5-2463f657eb45",
+      "deezer": 4836,
+      "nombre": "Rage",
       "paises": [
         "DE"
       ],
       "votos": 3
     },
     {
-      "mbid": "2105dbe1-1b52-4f48-8279-d4781a4ae637",
-      "deezer": 7838634,
-      "nombre": "Charlotte Wessels",
+      "mbid": "513b6df2-f44c-4484-b99d-97f79266cb4a",
+      "deezer": 249476,
+      "nombre": "LOUDNESS",
       "paises": [
-        "NL"
+        "JP"
       ],
       "votos": 3
     },
     {
-      "mbid": "af575064-0f47-42d3-abb5-6d07ae292e55",
-      "deezer": 259323,
-      "nombre": "Ex Deo",
+      "mbid": "0757fc49-68e3-4369-b4de-1e6b97d379c1",
+      "deezer": 65442,
+      "nombre": "Sinner",
+      "paises": [
+        "DE"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "c6122fee-089f-41c4-a34f-e5f7e5607b05",
+      "deezer": 3004,
+      "nombre": "Twisted Sister",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "b4a99553-a46f-40e7-b371-ba144b5859f3",
+      "deezer": 379901,
+      "nombre": "ANTHEM",
+      "paises": [
+        "JP"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "df38c0f9-aea2-425c-bd92-8d2e101fadd6",
+      "deezer": 98062,
+      "nombre": "Samson",
+      "paises": [
+        "GB"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "ac15222f-fb8a-4d2b-b4da-bde1c19f0a9f",
+      "deezer": 3708,
+      "nombre": "Savatage",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "fa3b825f-7c85-4377-b393-d28a2016e293",
+      "deezer": 4162,
+      "nombre": "Mägo de Oz",
+      "paises": [
+        "ES"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "d1e50d68-d5e4-4725-a4d2-11fdbb3e64fa",
+      "deezer": 62557,
+      "nombre": "Deceased",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "cfe572bf-840f-4bed-934a-f69f4b1e90d4",
+      "deezer": 3006,
+      "nombre": "White Zombie",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "d71a85d7-2814-47ff-a877-95267ddfef0a",
+      "deezer": 14121625,
+      "nombre": "Metalucifer",
+      "paises": [
+        "JP"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "a71533db-17f0-4c37-87de-6fe6453e75a2",
+      "deezer": 7112397,
+      "nombre": "Night Demon",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "9041bc5e-7238-4824-9152-87cfd9af574b",
+      "deezer": 1136908,
+      "nombre": "Crystal Viper",
+      "paises": [
+        "PL"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "91022966-c8de-4f0c-863c-10d026f6c843",
+      "deezer": 7101,
+      "nombre": "Jorn",
+      "paises": [
+        "NO"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "cb15cff6-82b8-40b7-af51-a9f596923444",
+      "deezer": 9336,
+      "nombre": "Krokus",
+      "paises": [
+        "CH"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "75932af9-3c2c-4a93-8e5a-2f2cf0f2d647",
+      "deezer": 4819,
+      "nombre": "Firewind",
+      "paises": [
+        "GR"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "ee2c4239-6a04-492a-a157-1382837962db",
+      "deezer": 12341,
+      "nombre": "Satan",
+      "paises": [
+        "GB"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "3f77449d-48e4-4ceb-b869-69af48da877b",
+      "deezer": 969,
+      "nombre": "X JAPAN",
+      "paises": [
+        "JP"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "f10177e4-b7f7-4e63-92b6-c805c6cc54d6",
+      "deezer": 1953,
+      "nombre": "Nonpoint",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "0dc08b92-4639-4370-94cf-1cd31b0811f6",
+      "deezer": 56878,
+      "nombre": "Killers",
+      "paises": [
+        "FR"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "aeca5dec-7c7a-493e-9d90-68f7013394de",
+      "deezer": 7646,
+      "nombre": "Royal Hunt",
+      "paises": [
+        "DK"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "5e7a7026-dfc5-4aba-8496-95140716f3db",
+      "deezer": 10336,
+      "nombre": "Slash",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "9b1f75d4-46b5-4fe2-8787-027faa1b4f60",
+      "deezer": 14563,
+      "nombre": "Ultra Vomit",
+      "paises": [
+        "FR"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "b63d1543-fcf9-4657-90c0-364f1f44f436",
+      "deezer": 7150,
+      "nombre": "Stormwitch",
+      "paises": [
+        "DE"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "b4d2c9c8-8df8-403c-8a4b-68f8beb6dcdf",
+      "deezer": 3965811,
+      "nombre": "Dawnbringer",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "80e8a7f9-fbfc-4f43-921f-94b1b77379ce",
+      "deezer": 4853,
+      "nombre": "Nightmare",
+      "paises": [],
+      "votos": 3
+    },
+    {
+      "mbid": "246400b7-954c-43ef-941e-af247d34313c",
+      "deezer": 62558,
+      "nombre": "October 31",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "e08eee6e-e021-40df-91b8-83a34393fef6",
+      "deezer": 11520007,
+      "nombre": "Temperance",
+      "paises": [
+        "IT"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "457fd7a8-eac0-41ac-b088-b44840288f4d",
+      "deezer": 407776,
+      "nombre": "Slough Feg",
+      "paises": [],
+      "votos": 3
+    },
+    {
+      "mbid": "e09e91de-c19f-4e7e-b431-8e9e0af1fc57",
+      "deezer": 183571,
+      "nombre": "Graham Bonnet",
+      "paises": [
+        "GB"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "924384b9-9667-4d32-ae3b-c944dee37ada",
+      "deezer": 13523297,
+      "nombre": "Lady Beast",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "fff58f69-8df3-49e7-a40e-fc6e01c10c2e",
+      "deezer": 1004500,
+      "nombre": "Lords of the Trident",
+      "paises": [],
+      "votos": 3
+    },
+    {
+      "mbid": "40dc452a-6b63-4b7e-a106-062739155866",
+      "deezer": 12106,
+      "nombre": "The Sword",
+      "paises": [
+        "US"
+      ],
+      "votos": 3
+    },
+    {
+      "mbid": "9ea6e46d-049e-4967-9491-89bc8aacaa20",
+      "deezer": 181127,
+      "nombre": "Palace",
+      "paises": [],
+      "votos": 3
+    },
+    {
+      "mbid": "c634734e-9203-4b8f-b816-fbb767e63d70",
+      "deezer": 2440211,
+      "nombre": "Kobra And The Lotus",
       "paises": [
         "CA"
       ],
       "votos": 3
     },
     {
-      "mbid": "8b848759-779b-4069-bb5c-b4d2b725b4f8",
-      "deezer": 648547,
-      "nombre": "Brymir",
-      "paises": [
-        "FI"
-      ],
-      "votos": 3
-    },
-    {
-      "mbid": "005bb5b3-a33b-426c-8972-95f03b29e7dc",
-      "deezer": 392590,
-      "nombre": "ReVamp",
-      "paises": [
-        "NL"
-      ],
-      "votos": 3
-    },
-    {
-      "mbid": "7244f99c-e056-412c-836d-b3933bb51229",
-      "deezer": 5332498,
-      "nombre": "Marko Hietala",
-      "paises": [
-        "FI"
-      ],
-      "votos": 3
-    },
-    {
-      "mbid": "a6fd2c10-cc3e-41f2-8323-28851e6a48f0",
-      "deezer": 14633177,
-      "nombre": "Unlucky Morpheus",
+      "mbid": "990ad1cb-ec0e-4bf0-b43e-7e70fa99e694",
+      "deezer": 10552527,
+      "nombre": "SEIKIMA-II",
       "paises": [
         "JP"
       ],
       "votos": 2
     },
     {
-      "mbid": "9ca2d05c-6e80-42aa-82a2-f480c6c21e0a",
-      "deezer": 10018306,
-      "nombre": "Ravenia",
+      "mbid": "b6aba7de-1cfc-43b5-ab5f-28d25b085ced",
+      "deezer": 5169620,
+      "nombre": "Luzbel",
+      "paises": [
+        "MX"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "c7e3d0fe-a1e7-490f-8d8d-7580e67e6d52",
+      "deezer": 12029,
+      "nombre": "Rata Blanca",
+      "paises": [
+        "AR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "b5bca2fd-5f64-4a54-b508-1b3070e87d38",
+      "deezer": 80939,
+      "nombre": "Circle",
       "paises": [
         "FI"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "b07bdc4a-50cc-410c-94f9-042efab40a5a",
+      "deezer": 55187772,
+      "nombre": "Aldious",
+      "paises": [
+        "JP"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "245eec10-5ba2-42b9-8805-736a4e13dca6",
+      "deezer": 9681002,
+      "nombre": "Whipstriker",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "5a50b6cf-4353-4ee9-b478-bd857f9ddccb",
+      "deezer": 1315211,
+      "nombre": "BOWWOW",
+      "paises": [
+        "JP"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "30ca773d-d6da-4600-bebe-409be3c6b1b3",
+      "deezer": 5141477,
+      "nombre": "Sarcofagus",
+      "paises": [
+        "FI"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "9dd28f79-06b1-4ddc-8fab-cd739dcf8a78",
+      "deezer": 113469,
+      "nombre": "Spiritus Mortis",
+      "paises": [
+        "FI"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "9d817ac5-8f7a-4905-bb4b-b07c30777a04",
+      "deezer": 77826442,
+      "nombre": "Angel Sword",
+      "paises": [
+        "FI"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "b6b89656-b50e-46d3-820d-44bab4c251ee",
+      "deezer": 564109,
+      "nombre": "Thor's Hammer",
+      "paises": [
+        "FI"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "5272b2f3-de44-4fc9-a599-32fed8072fec",
+      "deezer": 240753,
+      "nombre": "Rotor",
+      "paises": [
+        "FI"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "3586e8bd-0c38-43dd-bd2a-b2dd93dbc8bb",
+      "deezer": 1654625,
+      "nombre": "Old Gods of Asgard",
+      "paises": [
+        "FI"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "e082eaf4-9c61-45f8-b873-d96b8c1dae9d",
+      "deezer": 1312407,
+      "nombre": "Soulcage",
+      "paises": [
+        "FI"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "69b907ad-f897-4461-8d66-6592843b2ca2",
+      "deezer": 765874,
+      "nombre": "Andre Matos",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "6eec99fd-83a9-457a-b6a4-e292de2cc1e2",
+      "deezer": 324870,
+      "nombre": "Overdose",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "a7507405-210d-4462-94ce-26b26a88d9d5",
+      "deezer": 4334964,
+      "nombre": "Age Of Artemis",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "e410589b-7b1d-4e10-b971-b9f2580d0b8c",
+      "deezer": 7805416,
+      "nombre": "Harppia",
+      "paises": [
+        "BR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "91d9bd33-65cf-4ff8-9e2b-3bf61887c0fe",
+      "deezer": 15033,
+      "nombre": "Pappo",
+      "paises": [
+        "AR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "ec743445-434e-4a7d-9dec-b948f5f64e1f",
+      "deezer": 10910,
+      "nombre": "Almafuerte",
+      "paises": [
+        "AR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "3efb0a5a-de06-4cc2-aae7-48f3a6eac040",
+      "deezer": 1004808,
+      "nombre": "V8",
+      "paises": [
+        "AR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "aefc4609-a5c3-49c9-980d-aea9b594d747",
+      "deezer": 16613,
+      "nombre": "Hermética",
+      "paises": [
+        "AR"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "6ddcf917-fc92-4194-848d-3094a70acf22",
+      "deezer": 134451,
+      "nombre": "Mighty Thor",
+      "paises": [
+        "MX"
+      ],
+      "votos": 2
+    },
+    {
+      "mbid": "ea1b05cd-3d66-4760-89ea-d339227f67fd",
+      "deezer": 1302541,
+      "nombre": "Tang Dynasty",
+      "paises": [
+        "CN"
       ],
       "votos": 2
     }

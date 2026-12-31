@@ -47,9 +47,9 @@ jobs:
       - name: Preparar la web
         run: |
           mkdir web
-          cp -r index.html app.js cuenta.js manifest.webmanifest iconos web/
+          cp -r index.html idiomas.js app.js cuenta.js manifest.webmanifest iconos web/
           # El número de versión evita que el navegador mezcle archivos nuevos y antiguos.
-          sed -i -E "s/src=\"(app|cuenta)\.js\"/src=\"\1.js?v=${GITHUB_RUN_ID}\"/" web/index.html
+          sed -i -E "s/src=\"(idiomas|app|cuenta)\.js\"/src=\"\1.js?v=${GITHUB_RUN_ID}\"/" web/index.html
           mkdir web/datos
           cp -r datos/ranking datos/semanal datos/mensual datos/generos datos/historial datos/apple datos/origenes.json web/datos/
       - uses: actions/upload-pages-artifact@v5

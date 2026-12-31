@@ -1,42 +1,56 @@
 "use strict";
 /* ───────────── Configuración ─────────────
    Para añadir un país basta con una entrada nueva en COUNTRIES: su código de territorio, las fuentes
-   en orden de preferencia y, si se usa Deezer, el id de su lista oficial «Top <país>». */
+   en orden de preferencia y, si se usa Deezer, el id de su lista oficial «Top <país>». Su nombre va en idiomas.js.
+   China no tiene Spotify: `svc` y `top` dicen de qué servicio es su ranking y cuántas canciones trae. */
 const COUNTRIES = {
-  jp: { name: "Japón", adj: "japoneses", accent: "#ff5a47", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362508955", deezerWeak: true,
+  jp: { accent: "#ff5a47", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362508955", deezerWeak: true,
     flag: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>' },
-  kr: { name: "Corea del Sur", adj: "coreanos", accent: "#ffb938", sources: ["splocal", "spotify", "apple", "deezer"], deezer: "1362510315", deezerWeak: true,
+  kr: { accent: "#ffb938", sources: ["splocal", "spotify", "apple", "deezer"], deezer: "1362510315", deezerWeak: true,
     flag: '<rect width="30" height="20" fill="#fff"/><g transform="rotate(33.700 15 10)"><path d="M10 10a5 5 0 0 1 10 0z" fill="#cd2e3a"/><path d="M10 10a5 5 0 0 0 10 0z" fill="#0047a0"/><circle cx="12.500" cy="10" r="2.500" fill="#cd2e3a"/><circle cx="17.500" cy="10" r="2.500" fill="#0047a0"/></g><g stroke="#111" stroke-width=".9"><path d="m4.200 6.400 2.700-4M5.300 7.100l2.700-4M6.400 7.900l2.700-4"/><path d="m20.900 16.100 2.700-4M22 16.900l2.700-4M23.100 17.600l2.700-4"/><path d="m4.200 13.600 2.700 4M5.300 12.900l2.700 4M6.400 12.100l2.700 4"/><path d="m20.900 3.900 2.700 4M22 3.100l2.700 4M23.100 2.400l2.700 4"/></g>' },
-  fi: { name: "Finlandia", adj: "finlandeses", accent: "#6cc4ff", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1221034071",
+  fi: { accent: "#6cc4ff", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1221034071",
     flag: '<rect width="30" height="20" fill="#fff"/><path d="M0 10h30M11 0v20" stroke="#002f6c" stroke-width="5"/>' },
-  pe: { name: "Perú", adj: "peruanos", accent: "#ff8fc4", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362518525", deezerWeak: true,
+  pe: { accent: "#ff8fc4", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362518525", deezerWeak: true,
     flag: '<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#d91023"/><rect x="20" width="10" height="20" fill="#d91023"/>' },
-  id: { name: "Indonesia", adj: "indonesios", accent: "#5fd9b3", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1116188761", deezerWeak: true,
+  id: { accent: "#5fd9b3", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1116188761", deezerWeak: true,
     flag: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ce1126"/>' },
-  ph: { name: "Filipinas", adj: "filipinos", accent: "#8c9eff", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362518895", deezerWeak: true,
-    flag: '<rect width="30" height="20" fill="#0038a8"/><rect width="30" height="10" y="10" fill="#ce1126"/><path d="M0 0L15 10L0 20Z" fill="#fff"/><circle cx="4.2" cy="10" r="1.25" fill="#fcd116"/><path d="M4.2 3.2l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1zM4.2 12.8l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1zM11.1 9.3l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1z" fill="#fcd116"/>' }
+  ph: { accent: "#8c9eff", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1362518895", deezerWeak: true,
+    flag: '<rect width="30" height="20" fill="#0038a8"/><rect width="30" height="10" y="10" fill="#ce1126"/><path d="M0 0L15 10L0 20Z" fill="#fff"/><circle cx="4.2" cy="10" r="1.25" fill="#fcd116"/><path d="M4.2 3.2l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1zM4.2 12.8l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1zM11.1 9.3l.55 1.35 1.45.1-1.1.95.35 1.4-1.25-.75-1.25.75.35-1.4-1.1-.95 1.45-.1z" fill="#fcd116"/>' },
+  br: { accent: "#c0e04a", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1111141961",
+    flag: '<rect width="30" height="20" fill="#009c3b"/><path d="M15 2.200 27.500 10 15 17.800 2.500 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.300" fill="#002776"/><path d="M10.900 8.900a9 9 0 0 1 8.200 2.700" fill="none" stroke="#fff" stroke-width=".9"/>' },
+  ar: { accent: "#4fd8e8", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1279119721", deezerWeak: true,
+    flag: '<rect width="30" height="20" fill="#fff"/><path d="M0 0h30v6.670H0zM0 13.330h30V20H0z" fill="#74acdf"/><path d="M15 6.900l.5 1.900 1.690-1-1 1.690 1.900.510-1.900.510 1 1.690-1.690-1-.5 1.900-.5-1.900-1.690 1 1-1.690-1.900-.510 1.900-.510-1-1.690 1.690 1z" fill="#f6b40e"/><circle cx="15" cy="10" r="1.500" fill="#f6b40e"/>' },
+  mx: { accent: "#6fdc7c", sources: ["splocal", "spotify", "itunes", "apple", "deezer"], deezer: "1111142361",
+    flag: '<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#006847"/><rect x="20" width="10" height="20" fill="#ce1126"/><path d="M12.700 10.600a2.500 2.500 0 0 0 4.600 0" fill="none" stroke="#006847" stroke-width=".9"/><path d="M13.500 9.700c.2-1.700 1.300-2.500 2.700-2.200l.8.700-1 .2c.4 1.200-.2 2.300-1.400 2.400z" fill="#8a5a2b"/>' },
+  cn: { accent: "#ffd23f", sources: ["spotify"], svc: "Apple Music", top: 100,
+    flag: '<rect width="30" height="20" fill="#de2910"/><g fill="#ffde00"><path d="M5 2l.700 2.150h2.260L6.130 5.480l.7 2.150L5 6.300 3.170 7.630l.7-2.150L2.040 4.150H4.300z"/><circle cx="10" cy="2" r=".85"/><circle cx="12" cy="4" r=".85"/><circle cx="12" cy="7" r=".85"/><circle cx="10" cy="9" r=".85"/></g>' }
 };
+for (const [cc, c] of Object.entries(COUNTRIES)) for (const [i, k] of ["name", "adj", "inn"].entries()) Object.defineProperty(c, k, { get: () => COUNTRY_TEXT[cc][lang][i] });
+/* Japón y Corea del Sur van siempre primero. El resto, por orden alfabético en el idioma elegido. */
+const FIRST = ["jp", "kr"];
+const countryList = () => { const at = cc => (FIRST.indexOf(cc) + 1) || 9; return Object.entries(COUNTRIES).sort(([a, x], [b, y]) => at(a) - at(b) || x.name.localeCompare(y.name, locale())); };
+const topName = cc => "Top " + (COUNTRIES[cc].top || 200), svcName = cc => COUNTRIES[cc].svc || "Spotify";
 const LIMIT = 50, MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const CACHE_TTL = HOUR, HISTORY_GAP = 12 * HOUR, HISTORY_KEEP = 14;
 
 /* Categorías de los filtros. `apple` y `deezer` son los id oficiales de género; `re` reconoce
    el nombre que devuelve la API; `text` solo busca menciones explícitas en título o álbum. */
 const GENRES = [
-  { id: "pop", label: "Pop", apple: [14,27,51,1132,1133,1134,1135,1174,1176,1250,1251,1252,1253,1254,1255,1256,1259,1260,1117,1185,100019,100020,50000064,50000066], deezer: [132], re: /(^|[^a-z])pop([^a-z]|$)|ポップ|팝/i },
-  { id: "rock", label: "Rock", apple: [21,1004,1065,1098,1133,1144,1145,1146,1147,1148,1149,1150,1151,1152,1153,1154,1155,1156,1157,1158,1159,1160,1161,1162,1163,1248,1249,1121], deezer: [152,464], re: /\brock\b|metal\b|\bpunk\b|ロック|메탈|(^|\s)록(\s|$)/i },
-  { id: "indie", label: "Indie / Alternativo", apple: [20,1004,1062,1231,100020], deezer: [85], re: /\bindie\b|alternativ|オルタナ|インディ|얼터너티브|인디/i },
-  { id: "hiphop", label: "Hip-hop / Rap", apple: [18,1068,1069,1070,1071,1072,1073,1074,1075,1076,1077,1078,1097,1241,1242,100016], deezer: [116], re: /hip.?hop|\brap\b|ヒップホップ|ラップ|힙합|랩/i },
-  { id: "rnb", label: "R&B", apple: [15,1136], deezer: [165,169], re: /r\s?&\s?b|\bsoul\b|알앤비|소울|ソウル/i },
-  { id: "electronic", label: "Electrónica", apple: [7,17,1058,100007], deezer: [106,113], re: /[eé]le[ck]tr|\bdance\b|\bhouse\b|techno|\btrance\b|エレクトロ|ダンス|일렉트로|댄스/i },
-  { id: "latin", label: "Latina / Reggaetón", optional: true, apple: [12,1115,1116,1117,1118,1119,1120,1121], deezer: [197,122], re: /m[uú]sica latina|\blatin|reggaet[oó]n/i },
+  { id: "pop", label: "Pop", apple: [14,27,51,1132,1133,1134,1135,1174,1176,1250,1251,1252,1253,1254,1255,1256,1259,1260,1117,1185,100019,100020,50000064,50000066], deezer: [132], re: /(^|[^a-z])pop([^a-z]|$)|ポップ|팝|流行/i },
+  { id: "rock", label: "Rock", apple: [21,1004,1065,1098,1133,1144,1145,1146,1147,1148,1149,1150,1151,1152,1153,1154,1155,1156,1157,1158,1159,1160,1161,1162,1163,1248,1249,1121], deezer: [152,464], re: /\brock\b|metal\b|\bpunk\b|ロック|메탈|(^|\s)록(\s|$)|摇滚/i },
+  { id: "indie", label: txk("Indie / Alternativo"), apple: [20,1004,1062,1231,100020], deezer: [85], re: /\bindie\b|alternativ|オルタナ|インディ|얼터너티브|인디|另类/i },
+  { id: "hiphop", label: "Hip-hop / Rap", apple: [18,1068,1069,1070,1071,1072,1073,1074,1075,1076,1077,1078,1097,1241,1242,100016], deezer: [116], re: /hip.?hop|\brap\b|ヒップホップ|ラップ|힙합|랩|嘻哈|说唱/i },
+  { id: "rnb", label: "R&B", apple: [15,1136], deezer: [165,169], re: /r\s?&\s?b|\bsoul\b|알앤비|소울|ソウル|灵魂/i },
+  { id: "electronic", label: txk("Electrónica"), apple: [7,17,1058,100007], deezer: [106,113], re: /[eé]le[ck]tr|\bdance\b|\bhouse\b|techno|\btrance\b|エレクトロ|ダンス|일렉트로|댄스|舞曲|电子/i },
+  { id: "latin", label: txk("Latina / Reggaetón"), optional: true, apple: [12,1115,1116,1117,1118,1119,1120,1121], deezer: [197,122], re: /m[uú]sica latina|\blatin|reggaet[oó]n/i },
   { id: "cumbia", label: "Cumbia", optional: true, apple: [], deezer: [], re: /\bcumbia\b/i, text: /\bcumbia\b/i },
   { id: "salsa", label: "Salsa", optional: true, apple: [], deezer: [], re: /\bsalsa\b/i },
-  { id: "folk", label: "Folk / Tradicional", apple: [28,30,1062,1063,1065,1067,1181,1189,1237,1239,1245,1246,1247,1252,1279,1289,50000068], deezer: [466], re: /\bfolk\b|\benka\b|kayokyoku|\btrad\b|traditional|演歌|歌謡|民謡|フォーク|포크|트로트|\btrot\b|국악/i },
-  { id: "ost", label: "Bandas sonoras", apple: [16,1165,1166,1167,1168,1169,1172], deezer: [173], re: /soundtrack|original score|bande.?originale|サウンドトラック|사운드트랙/i,
+  { id: "folk", label: txk("Folk / Tradicional"), apple: [28,30,1062,1063,1065,1067,1181,1189,1237,1239,1245,1246,1247,1252,1279,1289,50000068], deezer: [466], re: /\bfolk\b|\benka\b|kayokyoku|\btrad\b|traditional|演歌|歌謡|民謡|フォーク|포크|트로트|\btrot\b|국악|民谣/i },
+  { id: "ost", label: txk("Bandas sonoras"), apple: [16,1165,1166,1167,1168,1169,1172], deezer: [173], re: /soundtrack|original score|bande.?originale|サウンドトラック|사운드트랙|原声/i,
     text: /\bO\.?S\.?T\b\.?|original (motion picture |television |tv |series |game |anime |cast )*(sound ?track|score|recording)|\bsoundtrack\b|サウンドトラック|サントラ|사운드트랙|bande originale/i },
-  { id: "anime", label: "Anime / Videojuegos", apple: [29], deezer: [], re: /\banime\b|video ?game|jeux vid|アニメ|애니메이션/i,
+  { id: "anime", label: txk("Anime / Videojuegos"), apple: [29], deezer: [], re: /\banime\b|video ?game|jeux vid|アニメ|애니메이션/i,
     text: /\banime\b|アニメ|애니메이션|video ?game|original game sound|ゲーム(「|『|音楽|サウンド)/i },
-  { id: "xmas", label: "Navidad", optional: true, apple: [8], deezer: [], re: /christmas|holiday|홀리데이|クリスマス|크리스마스|캐럴|joulu|f[eê]tes|no[eë]l/i,
+  { id: "xmas", label: txk("Navidad"), optional: true, apple: [8], deezer: [], re: /christmas|holiday|홀리데이|クリスマス|크리스마스|캐럴|joulu|f[eê]tes|no[eë]l/i,
     text: /navidad|navideñ|villancico|christmas|クリスマス|크리스마스|joulu/i },
 ];
 
@@ -44,22 +58,31 @@ const GENRES = [
    en Deezer de los artistas que MusicBrainz clasifica en cada uno (datos/generos). */
 const SUBGENRES = [
   { id: "power-metal", label: "Power Metal" },
-  { id: "gothic-metal", label: "Gothic Metal" },
   { id: "symphonic-metal", label: "Symphonic Metal" },
+  { id: "gothic-metal", label: "Gothic Metal" },
+  { id: "heavy-metal", label: "Heavy Metal" },
 ];
+/* Pop y rock de Japón y Corea: lo decide el género que da la fuente junto con el origen confirmado del artista. */
+const SCENES = [
+  { id: "jpop", label: "J-Pop", base: "pop", from: "JP", re: /j-?pop/i, not: "KR" },
+  { id: "jrock", label: "J-Rock", base: "rock", from: "JP", re: /j-?rock/i, not: "KR" },
+  { id: "kpop", label: "K-Pop", base: "pop", from: "KR", re: /k-?pop/i },
+];
+/* Orden en que se exploran: primero metal, J-Pop, J-Rock y K-Pop. */
+const CHART_GENRES = [...SCENES, ...GENRES];
 
 const SOURCES = {
-  itunes: { name: "iTunes", what: "canciones más compradas en iTunes" },
-  apple:  { name: "Apple Music", what: "canciones más reproducidas en Apple Music" },
-  splocal: { name: "Spotify, artistas locales", what: "canciones de artistas del país dentro del Top 200 diario de Spotify" },
-  spotify: { name: "Spotify, Top 50 general", what: "canciones más escuchadas en Spotify" },
-  deezer: { name: "Deezer", what: "canciones más escuchadas en Deezer" },
+  itunes: { name: "iTunes", what: txk("canciones más compradas en iTunes") },
+  apple:  { name: "Apple Music", what: txk("canciones más reproducidas en Apple Music") },
+  splocal: { name: txk("Spotify, artistas locales"), what: "" },
+  spotify: { name: txk("Spotify, Top 50 general"), what: txk("canciones más escuchadas en Spotify") },
+  deezer: { name: "Deezer", what: txk("canciones más escuchadas en Deezer") },
 };
 /* Los periodos largos salen solo de Spotify: las demás fuentes no publican rankings semanales ni mensuales. */
 const PERIODS = {
-  day:   { name: "Diario", dir: "ranking", late: 4 },   // kworb.net publica con uno o dos días de retraso
-  week:  { name: "Semanal", dir: "semanal", late: 11 },
-  month: { name: "Mensual", dir: "mensual", late: 4 },
+  day:   { name: txk("Diario"), dir: "ranking", late: 4 },   // kworb.net publica con uno o dos días de retraso
+  week:  { name: txk("Semanal"), dir: "semanal", late: 11 },
+  month: { name: txk("Mensual"), dir: "mensual", late: 4 },
 };
 
 /* ───────────── Utilidades ───────────── */
@@ -72,10 +95,10 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem("jpr:" + k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("jpr:" + k, JSON.stringify(v)); return true; } catch { return false; } },
 };
-const fmtTime = t => new Intl.DateTimeFormat("es", { hour: "2-digit", minute: "2-digit" }).format(t);
-const fmtDay = t => new Intl.DateTimeFormat("es", { day: "numeric", month: "long" }).format(t);
-const fmtDate = t => new Intl.DateTimeFormat("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(t);
-const ago = t => { const m = Math.round((Date.now() - t) / MIN); return m < 1 ? "hace un momento" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h` : `hace ${Math.floor(m / 1440)} d`; };
+const fmtTime = t => new Intl.DateTimeFormat(locale(), { hour: "2-digit", minute: "2-digit" }).format(t);
+const fmtDay = t => new Intl.DateTimeFormat(locale(), { day: "numeric", month: "long" }).format(t);
+const fmtDate = t => new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(t);
+const ago = t => { const m = Math.round((Date.now() - t) / MIN); return m < 1 ? tx`hace un momento` : m < 60 ? tx`hace ${m} min` : m < 1440 ? tx`hace ${Math.floor(m / 60)} h` : tx`hace ${Math.floor(m / 1440)} d`; };
 const flag = (cc, cls) => `<svg viewBox="0 0 30 20" class="${cls} rounded-[3px] shrink-0" aria-hidden="true">${COUNTRIES[cc].flag}</svg>`;
 const svg = (d, cls = "size-5") => `<svg viewBox="0 0 24 24" class="${cls}" fill="currentColor" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -105,7 +128,7 @@ async function getJSON(url, ms = 9000) {
     const r = await fetch(url, { signal: ctl.signal, credentials: "omit" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     return await r.json();
-  } catch (e) { throw new Error(e.name === "AbortError" ? "sin respuesta" : e instanceof TypeError ? "conexión bloqueada" : e.message); }
+  } catch (e) { throw new Error(e.name === "AbortError" ? tx`sin respuesta` : e instanceof TypeError ? tx`conexión bloqueada` : e.message); }
   finally { clearTimeout(t); }
 }
 
@@ -115,16 +138,16 @@ function jsonp(url, ms = 9000) {
   return new Promise((ok, ko) => {
     const cb = "jpr" + Date.now().toString(36) + jsonpN++, s = document.createElement("script");
     const end = () => { clearTimeout(t); s.remove(); window[cb] = () => {}; setTimeout(() => delete window[cb], 30000); };
-    const t = setTimeout(() => { end(); ko(new Error("sin respuesta")); }, ms);
+    const t = setTimeout(() => { end(); ko(new Error(tx`sin respuesta`)); }, ms);
     window[cb] = d => { end(); ok(d); };
-    s.onerror = () => { end(); ko(new Error("conexión bloqueada")); };
+    s.onerror = () => { end(); ko(new Error(tx`conexión bloqueada`)); };
     s.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
     document.head.appendChild(s);
   });
 }
 const deezer = async path => {
   const d = await jsonp(`https://api.deezer.com/${path}${path.includes("?") ? "&" : "?"}output=jsonp`);
-  if (d?.error) throw new Error(d.error.message || "error de Deezer");
+  if (d?.error) throw new Error(d.error.message || tx`error de Deezer`);
   return d;
 };
 const itunesApi = async path => {
@@ -148,7 +171,7 @@ const LOADERS = {
   async itunes(cc) {
     const d = await itunesApi(`${cc}/rss/topsongs/limit=${LIMIT}/json`);
     const list = [].concat(d?.feed?.entry || []);
-    if (!list.length) throw new Error("ranking vacío");
+    if (!list.length) throw new Error(tx`ranking vacío`);
     return { tracks: list.slice(0, LIMIT).map((e, i) => {
       const id = e.id.attributes["im:id"], cat = e.category?.attributes || {}, links = [].concat(e.link || []);
       const aUrl = e["im:artist"]?.attributes?.href || "";
@@ -163,7 +186,7 @@ const LOADERS = {
   async splocal(cc) { const r = await ranking(cc, S.period); return { ...r, tracks: r.tracks.filter(t => t.origin.includes(cc.toUpperCase())).slice(0, LIMIT).map((t, i) => ({ ...t, rank: i + 1 })) }; },
   async deezer(cc) {
     const d = await deezer(`playlist/${COUNTRIES[cc].deezer}`);
-    if (!/^top /i.test(d.title || "") || !d.tracks?.data?.length) throw new Error("ranking no disponible");
+    if (!/^top /i.test(d.title || "") || !d.tracks?.data?.length) throw new Error(tx`ranking no disponible`);
     return { tracks: d.tracks.data.slice(0, LIMIT).map((t, i) => ({
       id: "d" + t.id, deezerId: String(t.id), rank: i + 1, title: t.title, artist: t.artist.name, dzArtistId: String(t.artist.id),
       album: t.album?.title || "", dzAlbumId: t.album?.id, cover: https(t.album?.cover_big || t.album?.cover_medium), url: https(t.link),
@@ -173,6 +196,7 @@ const LOADERS = {
 const showsLocal = () => S.chart?.source === "splocal";
 const chosen = () => S.src !== "auto" && sources().includes(S.src) ? S.src : "auto";
 
+const srcName = k => isSpotify(k) && COUNTRIES[S.cc].svc || tr(SOURCES[k].name);
 const isSpotify = src => src === "spotify" || src === "splocal";
 const sources = () => COUNTRIES[S.cc].sources.filter(s => S.period === "day" || isSpotify(s));
 const isDaily = src => src === "apple" || isSpotify(src);
@@ -191,7 +215,7 @@ async function dataFile(name, force) {
     return data;
   } catch (e) {
     const old = m?.data || store.get("file:" + name, null);
-    if (!old) throw new Error("no se han podido leer los datos del día");
+    if (!old) throw new Error(tx`no se han podido leer los datos del día`);
     files[name] = { data: old, t: 0, stale: true };
     return old;
   }
@@ -199,7 +223,7 @@ async function dataFile(name, force) {
 /* Identificador de Spotify de cada canción vista en los rankings, para enlazar también las que vienen de otras fuentes. */
 const spIds = new Map();
 function learnIds(tracks) {
-  for (const t of tracks) for (const k of [t.apple && "a" + t.apple, t.id && "d" + t.id, libKey({ title: t.title, artist: t.artists.map(a => a[1]).join(", ") })]) if (k) spIds.set(k, t.sp);
+  for (const t of tracks) if (t.sp) for (const k of [t.apple && "a" + t.apple, t.id && "d" + t.id, libKey({ title: t.title, artist: t.artists.map(a => a[1]).join(", ") })]) if (k) spIds.set(k, t.sp);
 }
 const spId = t => t.sp || (t.appleId && spIds.get("a" + t.appleId)) || (t.deezerId && spIds.get("d" + t.deezerId)) || spIds.get(libKey(t)) || "";
 /* Las canciones guardadas antes no tenían identificador: se completa con los rankings de sus países. */
@@ -221,7 +245,7 @@ async function ranking(cc, period = "day") {
 }
 /* Canción tal como la guarda el proceso diario, con los campos que usa la app. */
 const fromData = t => ({
-    id: t.apple ? "a" + t.apple : t.id ? "d" + t.id : "s" + t.sp, sp: t.sp, spArtist: t.artists[0], appleId: t.apple || "", deezerId: t.id || "", rank: t.nat, nat: t.nat,
+    id: t.apple ? "a" + t.apple : t.id ? "d" + t.id : "s" + t.sp, sp: t.sp || "", key: t.sp || "a" + t.apple, spArtist: t.artists[0], appleId: t.apple || "", deezerId: t.id || "", rank: t.nat, nat: t.nat,
     title: t.title, artist: t.artists.map(a => a[1]).join(", "), dzArtistId: t.aid || "", dzAlbumId: t.alb || 0, album: t.album || "",
     cover: t.apple ? art(t.cover, 400) : https(t.cover), url: https(t.url), preview: https(t.preview), hasPreview: !!(t.prev || t.preview), release: t.release || "", looked: true,
     delta: t.delta, days: t.days, peak: t.peak, streams: t.streams, origin: originOf(t.artists[0][0], t.origin), originSrc: "MusicBrainz",
@@ -247,7 +271,7 @@ async function addDetails(chart) {
       for (const t of list) { const r = by.get(t.appleId); if (r) applyItunes(t, r); }
     } catch { failed++; }
   }
-  if (failed && pending().length === chart.tracks.length) throw new Error("iTunes no respondió");
+  if (failed && pending().length === chart.tracks.length) throw new Error(tx`iTunes no respondió`);
 }
 function applyItunes(t, r) {
   t.looked = true;
@@ -302,17 +326,18 @@ async function addOrigins(chart) {
     store.set("origins", Object.fromEntries(Object.entries(cache).slice(-1500)));
   }
   for (const t of chart.tracks) { const o = cache[key(t)]; t.origin = o?.c || []; t.originSrc = o?.src || ""; }
-  if (!wikiOk && !mbOk && !chart.tracks.some(t => t.origin.length)) throw new Error("sin respuesta");
+  if (!wikiOk && !mbOk && !chart.tracks.some(t => t.origin.length)) throw new Error(tx`sin respuesta`);
 }
 
 function categories(t) {
   const set = new Set(), sys = t.id[0] === "d" ? "deezer" : "apple", txt = `${t.title} ${t.album || ""}`;
   for (const g of GENRES) if (t.genreIds?.some(i => g[sys].includes(i)) || t.genreNames?.some(n => g.re.test(n)) || g.text?.test(txt)) set.add(g.id);
+  for (const g of SCENES) if ((set.has(g.base) && t.origin?.includes(g.from)) || (t.genreNames?.some(n => g.re.test(n)) && !t.origin?.includes(g.not))) set.add(g.id);
   return set;
 }
 const LATIN = /^[\p{Script=Latin}\p{N}\p{P}\p{S}\s]+$/u;
-const named = n => LATIN.test(n) ? n : [...GENRES].reverse().find(g => g.re.test(n))?.label || n;
-const genreLabel = t => t.primary && named(t.primary).replace("Latin Music", "Música latina").replace("Asian Music", "Música asiática") || (t.genreIds?.length && GENRES.find(g => g[t.id[0] === "d" ? "deezer" : "apple"].includes(t.genreIds[0]))?.label) || named(t.genreNames?.[0] || "");
+const named = n => LATIN.test(n) ? n : tr([...GENRES].reverse().find(g => g.re.test(n))?.label || n);
+const genreLabel = t => t.primary && named(t.primary).replace("Latin Music", tx`Música latina`).replace("Asian Music", tx`Música asiática`) || tr((t.genreIds?.length && GENRES.find(g => g[t.id[0] === "d" ? "deezer" : "apple"].includes(t.genreIds[0]))?.label) || "") || named(t.genreNames?.[0] || "");
 
 /* Tendencias: comparación con rankings reales guardados en visitas anteriores de este navegador. */
 function applyTrend(chart) {
@@ -341,6 +366,7 @@ async function load(force = false) {
   const cached = isDaily(src0 === "auto" ? sources()[0] : src0) ? null : store.get(ckey, null);
   document.documentElement.style.setProperty("--accent", COUNTRIES[cc].accent);
   S.error = null; S.notes = []; S.enriching = false;
+  if (COUNTRIES[cc].svc && S.period !== "day") S.period = "day";   // solo hay ranking diario
   const same = S.chart?.cc === cc;
   if (cached) { S.chart = cached; S.chart.cached = true; if (!same) resetFilters(); }
   else if (!same || !force) { S.chart = null; resetFilters(); }
@@ -363,7 +389,7 @@ async function load(force = false) {
       if (!isSpotify(src)) ranking(cc).then(() => live() && refreshRows()).catch(() => {});
       enrich(chart, ckey, live);
       return;
-    } catch (e) { if (!live()) return; console.warn(src, e); attempts.push(`${SOURCES[src].name}: ${e.message}`); }
+    } catch (e) { if (!live()) return; console.warn(src, e); attempts.push(`${srcName(src)}: ${e.message}`); }
   }
   S.busy = false; S.error = attempts; render(false);
 }
@@ -377,7 +403,7 @@ function reuse(chart, old) {
 async function enrich(chart, ckey, live) {
   S.enriching = true; if (live()) render(false);
   const step = async (fn, msg) => { let ok = true; try { await fn(chart); } catch (e) { console.warn(msg, e); ok = false; if (live()) S.notes.push(msg); } if (live()) { if (!isDaily(chart.source)) store.set(ckey, stripFlags(chart)); render(false); } return ok; };
-  const ok = await Promise.all([step(addDetails, "No se han podido cargar todos los álbumes, géneros y vistas previas."), step(addOrigins, "No se ha podido consultar el origen de los artistas.")]);
+  const ok = await Promise.all([step(addDetails, tx`No se han podido cargar todos los álbumes, géneros y vistas previas.`), step(addOrigins, tx`No se ha podido consultar el origen de los artistas.`)]);
   if (ok.every(Boolean)) chart.complete = true;
   if (live()) { if (!isDaily(chart.source)) store.set(ckey, stripFlags(chart)); S.enriching = false; render(false); }
 }
@@ -398,31 +424,31 @@ const isFiltered = () => S.origin !== "all" || S.genre !== "all" || norm(S.q) ||
 
 const searchLinks = t => { const q = encodeURIComponent(`${t.title} ${t.artist}`), id = spId(t); return { exact: !!id, yt: `https://www.youtube.com/results?search_query=${q}`, sp: id ? `https://open.spotify.com/track/${encodeURIComponent(id)}` : `https://open.spotify.com/search/${q}` }; };
 function trendHTML(t) {
-  if (t.trend == null && S.chart?.period === "month") return `<span class="text-mute" title="No hay un mes anterior completo con el que comparar">N/D</span>`;
-  if (t.trend == null) return `<span class="text-mute" title="Sin historial previo en este navegador">N/D</span>`;
-  const since = isSpotify(S.chart?.source) ? " en el Top 200 respecto " + { day: "al día anterior", week: "a la semana anterior", month: "al mes anterior" }[S.chart.period] : S.chart?.trendSince ? ` desde ${fmtDate(S.chart.trendSince)}` : "";
-  if (t.trend === "new") return `<span class="text-accent font-semibold" title="No estaba en el ranking anterior${since}">Entra</span>`;
-  if (t.trend > 0) return `<span class="text-emerald-400 font-semibold" title="Sube ${t.trend}${since}">▲ ${t.trend}</span>`;
-  if (t.trend < 0) return `<span class="text-rose-400 font-semibold" title="Baja ${-t.trend}${since}">▼ ${-t.trend}</span>`;
-  return `<span class="text-mute" title="Sin cambios${since}">=</span>`;
+  if (t.trend == null && S.chart?.period === "month") return `<span class="text-mute" title="${tx`No hay un mes anterior completo con el que comparar`}">${tx`N/D`}</span>`;
+  if (t.trend == null) return `<span class="text-mute" title="${isSpotify(S.chart?.source) ? tx`No hay un día anterior con el que comparar` : tx`Sin historial previo en este navegador`}">${tx`N/D`}</span>`;
+  const since = isSpotify(S.chart?.source) ? ", " + topName(S.cc) + ". " + { day: tx`Respecto al día anterior`, week: tx`Respecto a la semana anterior`, month: tx`Respecto al mes anterior` }[S.chart.period] : S.chart?.trendSince ? ", " + tx`desde ${fmtDate(S.chart.trendSince)}` : "";
+  if (t.trend === "new") return `<span class="text-accent font-semibold" title="${tx`No estaba en el ranking anterior`}${since}">${tx`Entra`}</span>`;
+  if (t.trend > 0) return `<span class="text-emerald-400 font-semibold" title="${tx`Sube ${t.trend}`}${since}">▲ ${t.trend}</span>`;
+  if (t.trend < 0) return `<span class="text-rose-400 font-semibold" title="${tx`Baja ${-t.trend}`}${since}">▼ ${-t.trend}</span>`;
+  return `<span class="text-mute" title="${tx`Sin cambios`}${since}">=</span>`;
 }
-const img = (t, cls, eager) => t.cover ? `<img src="${esc(t.cover)}" data-src="${esc(t.cover)}" alt="" class="cover ${cls}" ${eager ? "" : 'loading="lazy"'} decoding="async">` : `<div class="cover ${cls} grid place-items-center text-mute text-xs">Sin portada</div>`;
+const img = (t, cls, eager) => t.cover ? `<img src="${esc(t.cover)}" data-src="${esc(t.cover)}" alt="" class="cover ${cls}" ${eager ? "" : 'loading="lazy"'} decoding="async">` : `<div class="cover ${cls} grid place-items-center text-mute text-xs">${tx`Sin portada`}</div>`;
 const playing = t => P.track && libKey(P.track) === libKey(t);
-function playBtn(t, cls) { const on = playing(t) && P.state !== "paused"; return `<button data-act="play" class="${cls}" aria-label="${on ? "Pausar" : "Reproducir"} ${esc(t.title)}">${P.track && playing(t) && P.state === "loading" ? '<span class="eq opacity-60"><i></i><i></i><i></i></span>' : svg(on ? ICON.pause : ICON.play, "size-5")}</button>`; }
+function playBtn(t, cls) { const on = playing(t) && P.state !== "paused"; return `<button data-act="play" class="${cls}" aria-label="${on ? tx`Pausar` : tx`Reproducir`} ${esc(t.title)}">${P.track && playing(t) && P.state === "loading" ? '<span class="eq opacity-60"><i></i><i></i><i></i></span>' : svg(on ? ICON.pause : ICON.play, "size-5")}</button>`; }
 function actions(t, lib) {
   const l = searchLinks(t), fav = inLib(t);
-  return `<a class="ico" href="${esc(l.yt)}" target="_blank" rel="noopener noreferrer" aria-label="Buscar ${esc(t.title)} en YouTube" title="Buscar en YouTube">${svg(ICON.yt)}</a>
-    <a class="ico" href="${esc(l.sp)}" target="_blank" rel="noopener noreferrer" aria-label="${l.exact ? "Abrir" : "Buscar"} ${esc(t.title)} en Spotify" title="${l.exact ? "Abrir" : "Buscar"} en Spotify">${svg(ICON.sp)}</a>
-    ${lib ? `<button data-act="fav" class="btn px-3!" aria-label="Eliminar ${esc(t.title)} de Mi biblioteca">Eliminar</button>`
-      : `<button data-act="fav" class="ico ${fav ? "text-accent!" : ""}" aria-pressed="${fav}" aria-label="${fav ? "Quitar de" : "Guardar en"} Mi biblioteca: ${esc(t.title)}" title="${fav ? "Quitar de Mi biblioteca" : "Guardar en Mi biblioteca"}">${svg(fav ? ICON.heartOn : ICON.heart)}</button>`}`;
+  return `<a class="ico" href="${esc(l.yt)}" target="_blank" rel="noopener noreferrer" aria-label="${tx`Buscar en YouTube`}: ${esc(t.title)}" title="${tx`Buscar en YouTube`}">${svg(ICON.yt)}</a>
+    <a class="ico" href="${esc(l.sp)}" target="_blank" rel="noopener noreferrer" aria-label="${l.exact ? tx`Abrir en Spotify` : tx`Buscar en Spotify`}: ${esc(t.title)}" title="${l.exact ? tx`Abrir en Spotify` : tx`Buscar en Spotify`}">${svg(ICON.sp)}</a>
+    ${lib ? `<button data-act="fav" class="btn px-3!" aria-label="${tx`Quitar de Mi biblioteca`}: ${esc(t.title)}">${tx`Eliminar`}</button>`
+      : `<button data-act="fav" class="ico ${fav ? "text-accent!" : ""}" aria-pressed="${fav}" aria-label="${fav ? tx`Quitar de Mi biblioteca` : tx`Guardar en Mi biblioteca`}: ${esc(t.title)}" title="${fav ? tx`Quitar de Mi biblioteca` : tx`Guardar en Mi biblioteca`}">${svg(fav ? ICON.heartOn : ICON.heart)}</button>`}`;
 }
-const regionName = iso => { if (iso === "ZZ") return "Otro país"; try { return new Intl.DisplayNames("es", { type: "region" }).of(iso); } catch { return iso; } };
+const regionName = iso => { if (iso === "ZZ") return tx`Otro país`; try { return new Intl.DisplayNames(locale(), { type: "region" }).of(iso); } catch { return iso; } };
 const originText = t => t.origin?.length ? t.origin.map(regionName).join(" / ") : "";
 
 const infoBtn = t => `<button data-act="info" class="inline text-left cursor-pointer hover:underline underline-offset-4" aria-haspopup="dialog">${esc(t.title)}</button>`;
 function row(t, i, animate, lib, signal) {
   const on = playing(t), wait = S.enriching && !t.looked;
-  const genre = genreLabel(t), album = t.album || (wait && !lib ? "" : "Álbum no disponible"), og = originText(t);
+  const genre = genreLabel(t), album = t.album || (wait && !lib ? "" : tx`Álbum no disponible`), og = originText(t);
   return `<li data-id="${esc(t.id)}" style="--i:${i}" class="row ${on ? "on" : ""} ${animate ? "rise" : ""} rounded-xl bg-panel hover:bg-raise transition-colors cursor-pointer p-2 sm:p-2.5 grid items-center gap-x-3 ${lib ? "grid-cols-[3.5rem_minmax(0,1fr)_auto]" : "grid-cols-[2.25rem_3.5rem_minmax(0,1fr)_auto] sm:grid-cols-[3.25rem_4rem_minmax(0,1fr)_auto]"}">
     ${lib ? "" : `<div class="text-center tabular-nums"><div class="wide font-extrabold text-lg sm:text-xl leading-tight">${t.rank}</div><div class="text-[11px] leading-tight">${t.places ? flag(t.cc, "w-5 mx-auto mt-1") : t.sub ? "" : trendHTML(t)}</div></div>`}
     <div class="relative">${img(t, "w-full aspect-square rounded-md")}</div>
@@ -430,13 +456,14 @@ function row(t, i, animate, lib, signal) {
       <div class="min-w-0"><p class="font-semibold truncate" title="${esc(t.title)}">${infoBtn(t)}</p>
         <p class="text-sm text-soft truncate" title="${esc(t.artist)}">${esc(t.artist)}</p></div>
       <div class="min-w-0 text-xs sm:text-sm text-mute"><p class="truncate max-md:hidden" title="${esc(album)}">${esc(album)}</p>
-        <p class="${signal ? "text-soft" : "truncate"}">${signal ? signal : esc(genre || (wait ? "…" : "Género no disponible"))}${signal ? "" : !lib && showsLocal() ? ` · n.º ${t.nat} en ${COUNTRIES[S.cc].name}` : og ? " · " + esc(og) : ""}</p></div>
+        <p class="${signal ? "text-soft" : "truncate"}">${signal ? signal : esc(genre || (wait ? "…" : tx`Género no disponible`))}${signal ? "" : !lib && showsLocal() ? ` · ${tx`n.º ${t.nat}`} ${COUNTRIES[S.cc].inn}` : og ? " · " + esc(og) : ""}</p></div>
     </div>
     <div class="flex items-center max-sm:col-span-full max-sm:justify-end max-sm:-mb-1">${playBtn(t, "ico text-fg! bg-raise mr-1")}${actions(t, lib)}</div>
   </li>`;
 }
 
 function render(animate) { renderNav(); renderCountries(); renderStatus(); renderStats(); renderViews(); renderPodium(animate); renderDiscover(); renderList(animate); renderLibrary(); renderRadar(); }
+const VIEWS = { home: "viewHome", countries: "viewCountries", genres: "viewGenres", search: "viewSearch", genre: "viewGenre", chart: "viewChart", library: "viewLibrary", radar: "viewRadar", new: "viewNew" };
 /* Pestaña subrayada: periodos del ranking y partes de Novedades. */
 const bigTab = (data, label, on) => `<button ${data} aria-pressed="${on}" class="wide font-extrabold text-base sm:text-xl h-12 -mb-px border-b-4 cursor-pointer transition-colors whitespace-nowrap ${on ? "border-accent text-fg" : "border-transparent text-mute hover:text-fg"}">${label}</button>`;
 function renderNav() {
@@ -446,25 +473,37 @@ function renderNav() {
   $("navCountry").innerHTML = !S.known ? "" : `<span class="max-sm:hidden">· ${C.name}</span>${flag(S.cc, "sm:hidden w-4")}<span class="sr-only sm:hidden">${C.name}</span>`;
   const news = S.view === "new" || S.view === "radar"; $("newsHead").hidden = !news;
   if (news) {
-    $("newsCountry").textContent = C.name;
-    setHTML($("newsTabs"), [["new", "Recién lanzadas"], ["radar", "Suben y entran"]].map(([k, label]) => bigTab(`data-news="${k}"`, label, k === S.view)).join(""));
+    $("newsCountry").textContent = tx`Novedades ${C.inn}`;
+    setHTML($("newsTabs"), [["new", tx`Recién lanzadas`], ["radar", tx`Suben y entran`]].map(([k, label]) => bigTab(`data-news="${k}"`, label, k === S.view)).join(""));
   }
-  $("viewChart").hidden = S.view !== "chart"; $("viewLibrary").hidden = S.view !== "library"; $("viewRadar").hidden = S.view !== "radar"; $("viewNew").hidden = S.view !== "new"; $("viewHome").hidden = S.view !== "home"; $("viewGenre").hidden = S.view !== "genre";
-  $("countries").hidden = ["home", "genre", "library"].includes(S.view);
+  for (const [v, id] of Object.entries(VIEWS)) $(id).hidden = S.view !== v;
+  $("countries").hidden = !["chart", "new", "radar"].includes(S.view); if (!$("countries").hidden) showCountry();
+  $("searchBtn").setAttribute("aria-current", S.view === "search" ? "page" : "false");
   $("radar").classList.toggle("busy", S.busy || S.enriching);
 }
 function renderCountries() {
   const box = $("countries");
-  if (!box.children.length) box.innerHTML = Object.entries(COUNTRIES).map(([cc, c]) => `<button data-cc="${cc}" class="group flex items-center gap-3 rounded-2xl p-3 sm:p-4 text-left cursor-pointer transition-colors border-2">${flag(cc, "w-9 sm:w-11")}<span class="font-bold leading-tight">${c.name}</span></button>`).join("");
+  if (box.dataset.lang !== lang) {
+    box.dataset.lang = lang; box.dataset.on = "";
+    box.innerHTML = countryList().map(([cc, c]) => `<button data-cc="${cc}" class="flex items-center gap-2.5 rounded-xl px-3.5 h-12 text-left cursor-pointer transition-colors border-2 min-w-0 max-md:shrink-0">${flag(cc, "w-7")}<span class="font-bold text-sm lg:text-base leading-tight max-md:whitespace-nowrap">${c.name}</span></button>`).join("");
+  }
   for (const b of box.children) { const on = b.dataset.cc === S.cc; b.setAttribute("aria-pressed", on); for (const c of ["border-accent", "bg-raise"]) b.classList.toggle(c, on); for (const c of ["border-transparent", "bg-panel", "text-soft", "hover:bg-raise", "hover:text-fg"]) b.classList.toggle(c, !on); }
+  showCountry();
 }
-const netHelp = () => "El navegador no logra conectar con las portadas y el audio. Revisa la conexión y desactiva los bloqueadores de contenido para esta página.";
+/* En el móvil los países van en una fila que se desliza: el elegido queda siempre a la vista. */
+function showCountry() {
+  const box = $("countries"), on = box.querySelector(`[data-cc="${S.cc}"]`);
+  if (!on || box.dataset.on === S.cc || getComputedStyle(box).display !== "flex" || getComputedStyle(on).flexShrink !== "0") return;   // aún sin estilos
+  box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - 16; box.dataset.on = S.cc;
+}
+const netHelp = () => tx`El navegador no logra conectar con las portadas y el audio. Revisa la conexión y desactiva los bloqueadores de contenido para esta página.`;
 /* Semana de un ranking semanal: los siete días que acaban en su fecha. */
 const weekSpan = end => {
   const from = end - 6 * DAY, same = new Date(from).getMonth() === new Date(end).getMonth();
-  return `del ${same ? new Date(from).getDate() : fmtDay(from)} al ${fmtDay(end)}`;
+  if (lang === "en") return new Intl.DateTimeFormat("en", { day: "numeric", month: "long" }).formatRange(from, end);
+  return tx`del ${same ? new Date(from).getDate() : fmtDay(from)} al ${fmtDay(end)}`;
 };
-const monthName = id => { const [y, m] = id.split("-"), n = new Intl.DateTimeFormat("es", { month: "long" }).format(new Date(y, m - 1, 15)); return `${n} de ${y}`; };
+const monthName = id => { const [y, m] = id.split("-"), n = new Intl.DateTimeFormat(locale(), { month: "long", year: "numeric" }); return n.format(new Date(y, m - 1, 15)); };
 /* Días del mes ya transcurridos hasta la fecha del ranking, y cuántos de ellos faltan. */
 function monthState(c) {
   const last = new Date(c.fetched), first = +c.month.from.slice(8), len = new Date(last.getFullYear(), last.getMonth() + 1, 0).getDate();
@@ -472,54 +511,57 @@ function monthState(c) {
 }
 function renderStatus() {
   const c = S.chart, el = $("status"); let h = "";
-  if (S.busy && !c) h = `Consultando el ranking de ${COUNTRIES[S.cc].name}…`;
+  if (S.busy && !c) h = tx`Consultando el ranking…`;
   else if (c) {
+    const C = COUNTRIES[c.cc], checking = ` · ${tx`comprobando…`}`, warn = x => `<br><span class="text-amber-300">${x}</span>`;
+    const localText = order => tx`${c.tracks.length} canciones de artistas ${C.adj}, ${order}`;
     const file = files[`${c.source === "apple" ? "apple" : PERIODS[c.period].dir}/${c.cc}`];
     if (c.period !== "day") {
-      const m = c.month && monthState(c), sum = "la suma de reproducciones";
-      h = `<span class="font-semibold text-fg">Spotify, ${m ? monthName(c.month.id) + (m.open ? " (en curso)" : "") : weekSpan(c.fetched)}</span> · ${m ? `suma de ${plural(c.month.days, "día", "días")}, hasta el ${fmtDay(c.fetched)}` : "ranking semanal oficial"}${S.busy ? " · comprobando…" : ""}<br>
-      ${COUNTRIES[c.cc].name}: ${showsLocal() ? `${c.tracks.length} canciones de artistas ${COUNTRIES[c.cc].adj}, ordenadas por ${m ? sum : "su puesto en el Top 200 semanal"}` : `canciones más escuchadas en Spotify ${m ? `según ${sum}` : "durante la semana"}`}.`;
-      if (m && (m.first > 1 || m.gaps + m.tail)) h += `<br><span class="text-amber-300">Mes incompleto: ${[m.first > 1 && `solo hay datos desde el ${fmtDay(Date.parse(c.month.from + "T12:00:00"))}`, m.gaps + m.tail && `${m.gaps + m.tail === 1 ? "falta" : "faltan"} ${plural(m.gaps + m.tail, "día", "días")} que no se pudieron recoger`].filter(Boolean).join(" y ")}.</span>`;
+      const m = c.month && monthState(c);
+      h = `<span class="font-semibold text-fg">Spotify, ${m ? monthName(c.month.id) + (m.open ? ` (${tx`en curso`})` : "") : weekSpan(c.fetched)}</span> · ${m ? tx`suma de ${plural(c.month.days, tx`día`, tx`días`)}, hasta el ${fmtDay(c.fetched)}` : tx`ranking semanal oficial`}${S.busy ? checking : ""}<br>
+      ${C.name}: ${showsLocal() ? localText(m ? tx`ordenadas por la suma de reproducciones` : tx`ordenadas por su puesto en el Top 200 semanal`) : m ? tx`canciones más escuchadas en Spotify según la suma de reproducciones` : tx`canciones más escuchadas en Spotify durante la semana`}.`;
+      if (m && (m.first > 1 || m.gaps + m.tail)) h += warn(`${tx`Mes incompleto`}: ${[m.first > 1 && tx`solo hay datos desde el ${fmtDay(Date.parse(c.month.from + "T12:00:00"))}`, m.gaps + m.tail && tx`días que no se pudieron recoger: ${m.gaps + m.tail}`].filter(Boolean).join("; ")}.`);
     }
-    else if (isDaily(c.source)) h = `<span class="font-semibold text-fg">${c.source === "apple" ? "Apple Music" : "Spotify"}, ${fmtDay(c.fetched)}</span> · se actualiza solo cada día${S.busy ? " · comprobando…" : ""}<br>
-      ${COUNTRIES[c.cc].name}: ${showsLocal() ? `${c.tracks.length} canciones de artistas ${COUNTRIES[c.cc].adj}, ordenadas por su puesto en el Top 200 nacional` : SOURCES[c.source].what}.`;
-    else h = `<span class="font-semibold text-fg">${c.cached ? "Datos en caché" : "Datos recién consultados"}</span> · última actualización ${fmtDate(c.fetched)} (${ago(c.fetched)})${S.busy ? " · actualizando…" : ""}<br>
-      ${COUNTRIES[c.cc].name}: ${SOURCES[c.source].what}.${c.source === "deezer" && COUNTRIES[c.cc].deezerWeak ? ' <span class="text-amber-300">Deezer tiene pocos oyentes aquí y su lista apenas refleja la música local.</span>' : ""}`;
-    if (isDaily(c.source) && file?.stale) h += '<br><span class="text-amber-300">Sin conexión con los datos del día. Ves la última copia guardada en este navegador.</span>';
-    else if (isDaily(c.source) && !(c.month && c.month.id !== c.month.all[0]) && Date.now() - c.fetched > PERIODS[c.period].late * DAY) h += `<br><span class="text-amber-300">La fuente lleva ${Math.floor((Date.now() - c.fetched) / DAY)} días sin publicar un ranking nuevo.</span>`;
-    if (net.blocked) h += `<br><span class="text-amber-300">${netHelp()}</span>`;
-    else if (S.error) h += `<br><span class="text-amber-300">No se ha podido actualizar, se muestran los últimos datos guardados. ${esc(S.error.join(". "))}</span>`;
-    else if (c.skipped?.length) h += `<br><span class="text-amber-300">Fuente alternativa: ${esc(c.skipped.join(". "))}</span>`;
-    if (c.tracks.length < LIMIT && !isSpotify(c.source)) h += `<br><span class="text-amber-300">La fuente solo publica ${c.tracks.length} canciones para este país.</span>`;
-    if (S.notes.length && !net.blocked) h += `<br><span class="text-amber-300">${esc(S.notes.join(" "))}</span>`;
+    else if (isDaily(c.source)) h = `<span class="font-semibold text-fg">${c.source === "apple" ? "Apple Music" : svcName(c.cc)}, ${fmtDay(c.fetched)}</span> · ${tx`se actualiza solo cada día`}${S.busy ? checking : ""}<br>
+      ${C.name}: ${C.svc ? tx`las 50 canciones más reproducidas en Apple Music. Spotify no está disponible en China, así que no hay ranking semanal ni mensual` : showsLocal() ? localText(tx`ordenadas por su puesto en el Top 200 nacional`) : tr(SOURCES[c.source].what)}.`;
+    else h = `<span class="font-semibold text-fg">${c.cached ? tx`Datos en caché` : tx`Datos recién consultados`}</span> · ${tx`última actualización ${fmtDate(c.fetched)}`} (${ago(c.fetched)})${S.busy ? ` · ${tx`actualizando…`}` : ""}<br>
+      ${C.name}: ${tr(SOURCES[c.source].what)}.${c.source === "deezer" && C.deezerWeak ? ` <span class="text-amber-300">${tx`Deezer tiene pocos oyentes aquí y su lista apenas refleja la música local.`}</span>` : ""}`;
+    if (isDaily(c.source) && file?.stale) h += warn(tx`Sin conexión con los datos del día. Ves la última copia guardada en este navegador.`);
+    else if (isDaily(c.source) && !(c.month && c.month.id !== c.month.all[0]) && Date.now() - c.fetched > PERIODS[c.period].late * DAY) h += warn(tx`La fuente lleva ${Math.floor((Date.now() - c.fetched) / DAY)} días sin publicar un ranking nuevo.`);
+    if (net.blocked) h += warn(netHelp());
+    else if (S.error) h += warn(tx`No se ha podido actualizar, se muestran los últimos datos guardados.` + " " + esc(S.error.join(". ")));
+    else if (c.skipped?.length) h += warn(tx`Fuente alternativa` + ": " + esc(c.skipped.join(". ")));
+    if (c.tracks.length < LIMIT && !isSpotify(c.source)) h += warn(tx`La fuente solo publica ${c.tracks.length} canciones para este país.`);
+    if (S.notes.length && !net.blocked) h += warn(esc(S.notes.join(" ")));
   }
   el.innerHTML = h;
-  $("source").innerHTML = `<option value="auto">Automática</option>` + sources().map(k => `<option value="${k}">${SOURCES[k].name}</option>`).join("");
-  $("source").value = chosen(); $("sourceBox").hidden = S.period !== "day";
+  $("source").innerHTML = `<option value="auto">${tx`Automática`}</option>` + sources().map(k => `<option value="${k}">${srcName(k)}</option>`).join("");
+  $("source").value = chosen(); $("sourceBox").hidden = S.period !== "day" || sources().length < 2;
   const months = S.period === "month" && c?.month?.all || [];
   $("monthBox").hidden = months.length < 2;
   if (months.length) { $("month").innerHTML = months.map(m => `<option value="${m}">${monthName(m)}</option>`).join(""); $("month").value = c.month.id; }
-  $("refresh").disabled = S.busy; $("refresh").textContent = S.busy ? "Actualizando…" : "Actualizar";
+  $("refresh").disabled = S.busy; $("refresh").textContent = S.busy ? tx`Actualizando…` : tx`Actualizar`;
 }
 function topGenre() {
   const n = {}; let total = 0;
   for (const t of S.chart?.tracks || []) { const g = genreLabel(t); if (g) { n[g] = (n[g] || 0) + 1; total++; } }
   const max = Math.max(0, ...Object.values(n)), top = Object.keys(n).filter(k => n[k] === max);
-  return total ? { name: top.slice(0, 2).join(" y "), n: max, total } : null;
+  return total ? { name: top.slice(0, 2).join(" / "), n: max, total } : null;
 }
 function renderStats() {
-  const c = S.chart, g = c && topGenre(), wait = S.busy && !c ? "…" : "No disponible";
+  const c = S.chart, g = c && topGenre(), wait = S.busy && !c ? "…" : tx`No disponible`;
   const cell = (k, v, s) => `<div class="p-4 sm:p-5 min-w-0"><dt class="text-sm text-mute">${k}</dt><dd class="wide font-extrabold text-lg sm:text-xl mt-1 leading-tight break-words">${v}</dd><dd class="text-xs text-mute mt-1">${s || ""}</dd></div>`;
-  $("stats").innerHTML = cell("País", COUNTRIES[S.cc].name, "Territorio " + S.cc.toUpperCase()) + cell("Canciones", c ? c.tracks.length : wait, c ? `${c.tracks.filter(t => t.preview || t.hasPreview).length} con vista previa` : "") +
-    cell("Género predominante", g ? esc(g.name) : wait, g ? `${g.n} de ${g.total} con género conocido` : "") + cell(S.period === "day" ? "Última actualización" : "Datos hasta", c ? isDaily(c.source) ? fmtDay(c.fetched) : (Date.now() - c.fetched < DAY ? fmtTime(c.fetched) : fmtDate(c.fetched)) : wait, c ? isDaily(c.source) ? { day: "Ranking diario", week: "Ranking semanal", month: c.month && `Suma de ${plural(c.month.days, "día", "días")}` }[c.period] : (c.cached ? "Desde la caché, " : "") + ago(c.fetched) : "");
+  $("stats").innerHTML = cell(tx`País`, COUNTRIES[S.cc].name, tx`Territorio ${S.cc.toUpperCase()}`) + cell(tx`Canciones`, c ? c.tracks.length : wait, c ? tx`${c.tracks.filter(t => t.preview || t.hasPreview).length} con vista previa` : "") +
+    cell(tx`Género predominante`, g ? esc(g.name) : wait, g ? tx`${g.n} de ${g.total} con género conocido` : "") + cell(S.period === "day" ? tx`Última actualización` : tx`Datos hasta`, c ? isDaily(c.source) ? fmtDay(c.fetched) : (Date.now() - c.fetched < DAY ? fmtTime(c.fetched) : fmtDate(c.fetched)) : wait, c ? isDaily(c.source) ? { day: tx`Ranking diario`, week: tx`Ranking semanal`, month: c.month && tx`Suma de ${plural(c.month.days, tx`día`, tx`días`)}` }[c.period] : (c.cached ? tx`Desde la caché` + ", " : "") + ago(c.fetched) : "");
 }
 const TOP = 5;
 const hasTop = () => S.chart && !isFiltered() && S.chart.tracks.length > TOP;
 function renderViews() {
-  setHTML($("periods"), Object.entries(PERIODS).map(([k, p]) => bigTab(`data-period="${k}"`, p.name, k === S.period)).join(""));
+  $("periods").hidden = !!COUNTRIES[S.cc].svc;
+  setHTML($("periods"), Object.entries(PERIODS).map(([k, p]) => bigTab(`data-period="${k}"`, tr(p.name), k === S.period)).join(""));
   const el = $("views"), on = COUNTRIES[S.cc].sources.includes("splocal"); el.hidden = !on; if (!on) return;
   const src = S.chart?.source, b = (v, label, act) => `<button data-src="${v}" aria-pressed="${act}" class="flex-1 rounded-full h-10 px-4 sm:px-5 text-sm font-semibold cursor-pointer whitespace-nowrap ${act ? "bg-accent text-ink" : "text-soft hover:text-fg"}">${label}</button>`;
-  setHTML(el, b("auto", "Artistas " + COUNTRIES[S.cc].adj, src === "splocal") + b("spotify", "Top 50 general", src === "spotify"));
+  setHTML(el, b("auto", tx`Artistas ${COUNTRIES[S.cc].adj}`, src === "splocal") + b("spotify", tx`Top 50 general`, src === "spotify"));
 }
 function renderPodium(animate) {
   const el = $("podium"), c = S.chart, grid = "grid gap-3 grid-cols-2 md:grid-cols-4 lg:grid-cols-5";
@@ -531,8 +573,8 @@ function renderPodium(animate) {
         <span class="wide absolute left-0 bottom-0 bg-panel rounded-tr-2xl px-3.5 pt-2 font-black ${i ? "text-3xl" : "text-5xl lg:text-3xl"} leading-none tabular-nums">${t.rank}</span></div>
       <div class="p-3.5 flex-1 flex flex-col min-w-0"><p class="font-bold leading-snug line-clamp-2 ${i ? "" : "max-lg:text-xl"}" title="${esc(t.title)}">${infoBtn(t)}</p>
         <p class="text-sm text-soft mt-0.5 line-clamp-1">${esc(t.artist)}</p>
-        <p class="text-xs text-mute mt-1 line-clamp-1">${[genreLabel(t) || "Género no disponible", originText(t)].filter(Boolean).map(esc).join(" · ")}</p>
-        <p class="text-xs mt-1">${showsLocal() ? `<span class="text-soft">N.º ${t.nat} en ${COUNTRIES[S.cc].name}</span> · ` : "Tendencia: "}${trendHTML(t)}</p>
+        <p class="text-xs text-mute mt-1 line-clamp-1">${[genreLabel(t) || tx`Género no disponible`, originText(t)].filter(Boolean).map(esc).join(" · ")}</p>
+        <p class="text-xs mt-1">${showsLocal() ? `<span class="text-soft">${tx`N.º ${t.nat}`} ${COUNTRIES[S.cc].inn}</span> · ` : tx`Tendencia` + ": "}${trendHTML(t)}</p>
         <div class="flex items-center max-[359px]:flex-wrap mt-auto pt-3 -ml-1 [&>*]:size-9! max-sm:[&>*]:size-[2.125rem]!">${playBtn(t, "inline-grid place-items-center rounded-full bg-accent text-ink cursor-pointer shrink-0 mr-0.5")}${actions(t)}</div></div></li>`).join("")}</ol>`);
 }
 /* Repinta conservando las portadas ya cargadas, para que no parpadeen ni vuelvan a pedirse. */
@@ -547,17 +589,19 @@ function renderDiscover() {
   const local = ts.filter(isLocal), known = ts.filter(t => t.origin?.length).length, other = known - local.length, unk = n - known;
   const pct = x => n ? (x / n * 100) + "%" : 0;
   $("originChips").hidden = showsLocal();
-  $("localShare").innerHTML = showsLocal() ? `<p class="text-soft max-w-prose">Aquí solo hay artistas ${C.adj}. En «Top 50 general» puedes ver cuánto pesan frente al resto.</p>` : !c ? "" : `<p class="text-soft max-w-prose">${known ? `<strong class="text-fg">${local.length} de ${n}</strong> canciones son de artistas ${C.adj}, ${other} de artistas de otros países y ${unk} sin origen confirmado.${unk && isSpotify(c.source) ? ` <button data-act="origins" class="underline underline-offset-4 cursor-pointer text-fg">Revisar</button>` : ""}` : S.enriching ? "Consultando el origen de los artistas…" : "No hay datos de origen disponibles para estos artistas."}</p>
+  $("localShare").innerHTML = showsLocal() ? `<p class="text-soft max-w-prose">${tx`Aquí solo hay artistas ${C.adj}. En «Top 50 general» puedes ver cuánto pesan frente al resto.`}</p>` : !c ? "" : `<p class="text-soft max-w-prose">${known ? `${tx`<strong class="text-fg">${local.length} de ${n}</strong> canciones son de artistas ${C.adj}, ${other} de artistas de otros países y ${unk} sin origen confirmado.`}${unk && isSpotify(c.source) ? ` <button data-act="origins" class="underline underline-offset-4 cursor-pointer text-fg">${tx`Revisar`}</button>` : ""}` : S.enriching ? tx`Consultando el origen de los artistas…` : tx`No hay datos de origen disponibles para estos artistas.`}</p>
     ${known ? `<div class="flex gap-0.5 h-2.5 mt-3 rounded-full overflow-hidden" aria-hidden="true"><div class="bg-accent" style="width:${pct(local.length)}"></div><div class="bg-soft" style="width:${pct(other)}"></div><div class="bg-line" style="width:${pct(unk)}"></div></div>` : ""}`;
   const picks = local.filter(t => t.rank > 10).slice(0, 12), box = $("picks"), pos = box.firstElementChild?.querySelector(".scroller")?.scrollLeft || 0;
-  paintHTML(box, isFiltered() || showsLocal() || picks.length < 3 ? "" : `<div><h3 class="font-bold mt-6">Artistas ${C.adj} más allá del Top 10</h3><ul class="scroller flex gap-3 mt-3 -mx-4 px-4 sm:mx-0 sm:px-0 py-1">${picks.map(t => `
-    <li data-id="${esc(t.id)}" class="w-36 shrink-0"><button data-act="play" class="block w-full text-left cursor-pointer group" aria-label="Reproducir ${esc(t.title)}"><span class="relative block">${img(t, "w-36 h-36 rounded-xl")}<span class="absolute right-2 bottom-2 grid place-items-center size-9 rounded-full bg-accent text-ink">${svg(playing(t) && P.state !== "paused" ? ICON.pause : ICON.play, "size-4")}</span></span>
+  paintHTML(box, isFiltered() || showsLocal() || picks.length < 3 ? "" : `<div><h3 class="font-bold mt-6">${tx`Artistas ${C.adj} más allá del Top 10`}</h3><ul class="scroller flex gap-3 mt-3 -mx-4 px-4 sm:mx-0 sm:px-0 py-1">${picks.map(t => `
+    <li data-id="${esc(t.id)}" class="w-36 shrink-0"><button data-act="play" class="block w-full text-left cursor-pointer group" aria-label="${tx`Reproducir`} ${esc(t.title)}"><span class="relative block">${img(t, "w-36 h-36 rounded-xl")}<span class="absolute right-2 bottom-2 grid place-items-center size-9 rounded-full bg-accent text-ink">${svg(playing(t) && P.state !== "paused" ? ICON.pause : ICON.play, "size-4")}</span></span>
       <span class="block font-semibold text-sm mt-2 truncate">${esc(t.title)}</span><span class="block text-sm text-soft truncate">${t.rank}. ${esc(t.artist)}</span></button></li>`).join("")}</ul></div>`);
   const sc = box.querySelector(".scroller"); if (sc) sc.scrollLeft = pos;
-  const chip = (kind, id, label, count) => `<button class="chip shrink-0" data-${kind}="${id}" aria-pressed="${S[kind] === id}">${label}<small>${!c ? "" : kind === "origin" && id !== "all" && !known ? (S.enriching ? "…" : "N/D") : count}</small></button>`;
-  setHTML($("originChips"), chip("origin", "all", "Todos los orígenes", n) + chip("origin", "local", "Música local", local.length) + Object.entries(COUNTRIES).map(([cc, x]) => chip("origin", cc, "Artistas " + x.adj, ts.filter(t => matchOrigin(t, cc)).length)).join(""));
+  const chip = (kind, id, label, count) => `<button class="chip shrink-0" data-${kind}="${id}" aria-pressed="${S[kind] === id}">${label}<small>${!c ? "" : kind === "origin" && id !== "all" && !known ? (S.enriching ? "…" : tx`N/D`) : count}</small></button>`;
+  /* Solo los orígenes con canciones: los países de la app y cualquier otro que tenga al menos tres. */
+  const from = cc => ts.filter(t => matchOrigin(t, cc)).length, others = [...new Set(ts.flatMap(t => t.origin || []))].map(x => x.toLowerCase()).filter(x => !COUNTRIES[x] && (from(x) > 2 || S.origin === x)).sort((a, b) => from(b) - from(a));
+  setHTML($("originChips"), chip("origin", "all", tx`Todos los orígenes`, n) + chip("origin", "local", tx`Música local`, local.length) + countryList().map(([cc, x]) => cc !== S.cc && (from(cc) || S.origin === cc) ? chip("origin", cc, x.name, from(cc)) : "").join("") + others.map(x => chip("origin", x, esc(regionName(x.toUpperCase())), from(x))).join(""));
   const cats = ts.map(categories);
-  setHTML($("genreChips"), chip("genre", "all", "Todos los géneros", n) + GENRES.map(g => { const k = cats.filter(s => s.has(g.id)).length; return g.optional && !k ? "" : chip("genre", g.id, esc(g.label), k); }).join(""));
+  setHTML($("genreChips"), chip("genre", "all", tx`Todos los géneros`, n) + CHART_GENRES.map(g => { const k = cats.filter(s => s.has(g.id)).length; return (g.optional || g.from) && !k ? "" : chip("genre", g.id, esc(tr(g.label)), k); }).join(""));
 }
 /* Reemplaza los chips sin perder el foco del teclado ni la posición de desplazamiento. */
 function setHTML(el, h) {
@@ -570,29 +614,29 @@ function renderList(animate) {
   const el = $("list"), c = S.chart;
   if (!c) {
     $("resultNote").textContent = "";
-    el.innerHTML = S.busy ? '<li class="sk rounded-xl h-20"></li>'.repeat(8) : S.error ? `<li class="rounded-2xl bg-panel p-6 sm:p-8"><p class="font-bold text-lg">No se ha podido cargar el ranking de ${COUNTRIES[S.cc].name}</p><p class="text-soft text-sm mt-2 max-w-prose">Ninguna fuente ha respondido y no hay datos guardados. Comprueba la conexión o si un bloqueador de contenido está activo.</p><p class="text-mute text-sm mt-2 break-words">${esc(S.error.join(". "))}</p><button class="btn mt-4 bg-accent! text-ink!" data-act="retry">Reintentar</button></li>` : "";
+    el.innerHTML = S.busy ? '<li class="sk rounded-xl h-20"></li>'.repeat(8) : S.error ? `<li class="rounded-2xl bg-panel p-6 sm:p-8"><p class="font-bold text-lg">${tx`No se ha podido cargar el ranking`}: ${COUNTRIES[S.cc].name}</p><p class="text-soft text-sm mt-2 max-w-prose">${tx`Ninguna fuente ha respondido y no hay datos guardados. Comprueba la conexión o si un bloqueador de contenido está activo.`}</p><p class="text-mute text-sm mt-2 break-words">${esc(S.error.join(". "))}</p><button class="btn mt-4 bg-accent! text-ink!" data-act="retry">${tx`Reintentar`}</button></li>` : "";
     return;
   }
   const all = filtered(), list = visible();
-  $("resultNote").textContent = isFiltered() ? `${all.length} de ${c.tracks.length} canciones` : "";
-  paintHTML(el, all.length ? list.map((t, i) => row(t, i, animate)).join("") : `<li class="rounded-2xl bg-panel p-6"><p class="font-bold">Ninguna canción coincide</p><p class="text-sm text-soft mt-1 max-w-prose">${S.enriching ? "Todavía se están consultando géneros y orígenes." : "Solo se clasifican canciones cuyo género u origen confirma una fuente."}</p><button class="btn mt-4" data-act="clear">Quitar filtros</button></li>`);
+  $("resultNote").textContent = isFiltered() ? tx`${all.length} de ${c.tracks.length} canciones` : "";
+  paintHTML(el, all.length ? list.map((t, i) => row(t, i, animate)).join("") : `<li class="rounded-2xl bg-panel p-6"><p class="font-bold">${tx`Ninguna canción coincide`}</p><p class="text-sm text-soft mt-1 max-w-prose">${S.enriching ? tx`Todavía se están consultando géneros y orígenes.` : tx`Solo se clasifican canciones cuyo género u origen confirma una fuente.`}</p><button class="btn mt-4" data-act="clear">${tx`Quitar filtros`}</button></li>`);
 }
 function renderLibrary() {
   const q = norm(S.libQ), list = library.filter(t => !q || norm(t.title + " " + t.artist).includes(q));
-  $("libNote").textContent = library.length ? `${library.length} ${library.length === 1 ? "canción guardada" : "canciones guardadas"} ${typeof Cuenta !== "undefined" && Cuenta.activa() ? "en tu cuenta" : "en este navegador"}.` : "";
+  $("libNote").textContent = library.length ? `${plural(library.length, tx`canción guardada`, tx`canciones guardadas`)} ${typeof Cuenta !== "undefined" && Cuenta.activa() ? tx`en tu cuenta` : tx`en este navegador`}.` : "";
   $("libQ").hidden = library.length < 2;
-  paintHTML($("libList"), library.length ? (list.length ? list.map((t, i) => row(t, i, false, true)).join("") : '<li class="text-soft">Ninguna canción guardada coincide.</li>')
-    : `<li class="rounded-2xl bg-panel p-6 sm:p-8"><p class="font-bold text-lg">Aún no has guardado canciones</p><p class="text-soft text-sm mt-2">Pulsa el corazón de cualquier canción del ranking y aparecerá aquí, sea del país que sea.</p><button class="btn mt-4 bg-accent! text-ink!" data-view="chart">Ir al ranking</button></li>`);
+  paintHTML($("libList"), library.length ? (list.length ? list.map((t, i) => row(t, i, false, true)).join("") : `<li class="text-soft">${tx`Ninguna canción guardada coincide.`}</li>`)
+    : `<li class="rounded-2xl bg-panel p-6 sm:p-8"><p class="font-bold text-lg">${tx`Aún no has guardado canciones`}</p><p class="text-soft text-sm mt-2">${tx`Pulsa el corazón de cualquier canción del ranking y aparecerá aquí, sea del país que sea.`}</p><button class="btn mt-4 bg-accent! text-ink!" data-view="chart">${tx`Ir al ranking`}</button></li>`);
 }
 
 /* ───────────── Radar ─────────────
    Todo sale del Top 200 completo del país. «Días» y «mejor puesto» son los que publica kworb.net;
    la comparación a 7 días usa el historial que guarda el proceso diario. */
 /* ───────────── Rutas ─────────────
-   La dirección guarda dónde está cada uno: #inicio, #pe, #pe/novedades, #pe/radar, #genero/pop y #biblioteca.
+   La dirección guarda dónde está cada uno: #inicio, #paises, #generos, #buscar, #pe, #pe/novedades, #pe/radar, #genero/pop y #biblioteca.
    Así funcionan el botón Atrás, recargar y compartir enlaces. */
-const PATHS = { new: "novedades", radar: "radar" };
-const route = () => S.view === "home" ? "inicio" : S.view === "library" ? "biblioteca" : S.view === "genre" ? "genero/" + S.gid : S.cc + (PATHS[S.view] ? "/" + PATHS[S.view] : "");
+const PATHS = { new: "novedades", radar: "radar" }, PAGES = { home: "inicio", countries: "paises", genres: "generos", search: "buscar", library: "biblioteca" };
+const route = () => PAGES[S.view] || (S.view === "genre" ? "genero/" + S.gid : S.cc + (PATHS[S.view] ? "/" + PATHS[S.view] : ""));
 function saveRoute() { if (location.hash.slice(1) !== route()) history.pushState(null, "", "#" + route()); }
 function pickCountry(cc) {
   const same = cc === S.cc; S.cc = cc; S.known = true; store.set("cc", cc);
@@ -601,24 +645,24 @@ function pickCountry(cc) {
 function readRoute() {
   const [a, b] = location.hash.slice(1).split("/");
   if (Object.hasOwn(COUNTRIES, a)) { S.view = Object.keys(PATHS).find(k => PATHS[k] === b) || "chart"; if (a !== S.cc || !S.known) pickCountry(a); }
-  else if (a === "genero" && [...GENRES, ...SUBGENRES].some(g => g.id === b)) { if (b !== S.gid) { W.more = false; W.rel = ""; } S.view = "genre"; S.gid = b; }
-  else S.view = a === "biblioteca" ? "library" : "home";
+  else if (a === "genero" && [...CHART_GENRES, ...SUBGENRES].some(g => g.id === b)) { if (b !== S.gid) { W.more = false; W.rel = ""; } S.view = "genre"; S.gid = b; }
+  else S.view = Object.keys(PAGES).find(k => PAGES[k] === a) || "home";
 }
-function showView() { renderNav(); renderLibrary(); linkLibrary(); loadRadar(); loadWorld(); scrollTo({ top: 0 }); }
+function showView() { renderNav(); renderLibrary(); linkLibrary(); loadRadar(); loadWorld(); scrollTo({ top: 0 }); if (S.view === "search") $("homeQ").focus(); }
 
 /* ───────────── Inicio y géneros ─────────────
-   Reúnen el Top 200 diario de los seis países. */
+   Reúnen los rankings diarios de todos los países: el Top 200 de Spotify y, en China, el Top 100 de Apple Music. */
 const W = { by: {}, subs: {}, sort: "top", rel: "", q: "", all: false, found: [], failed: 0, busy: false, cc: "all", more: false, list: [] };
 const GENRE_SHOW = 50;
 const loadingWorld = () => W.busy ? Object.keys(W.by).length < Object.keys(COUNTRIES).length : !Object.keys(W.by).length && !W.failed;
 async function loadWorld() {
-  if (S.view !== "home" && S.view !== "genre") return;
+  if (!["home", "countries", "genres", "search", "genre"].includes(S.view)) return;
   renderHome(); renderGenre();
   if (W.busy) return;
   W.busy = true; let failed = 0;
   await Promise.all(Object.keys(COUNTRIES).map(async cc => {
     try { const r = await ranking(cc); W.by[cc] = { day: r.fetched, tracks: r.tracks.map(t => ({ ...t, cc, cats: categories(t) })) }; } catch { failed++; }
-    if (S.view === "home") renderHome();
+    renderHome();
   }).concat(SUBGENRES.map(async g => {
     try { const f = await dataFile("generos/" + g.id); W.subs[g.id] = { day: Date.parse(f.dia + "T12:00:00"), artists: f.artistas, tracks: f.tracks.map(t => ({ ...fromData(t), sub: g.id })), fresh: (f.nuevas || []).map(t => ({ ...fromData(t), sub: g.id, rank: "" })) }; } catch (e) { console.warn(g.id, e); }
   })));
@@ -627,19 +671,20 @@ async function loadWorld() {
 /* Une las canciones repetidas entre países. Cada una queda con su mejor puesto y la lista de países donde suena. */
 function worldTracks() {
   const by = new Map();
-  for (const { tracks } of Object.values(W.by)) for (const t of tracks) { const l = by.get(t.sp); if (!l) by.set(t.sp, [t]); else if (!l.some(x => x.cc === t.cc)) l.push(t); }
+  for (const { tracks } of Object.values(W.by)) for (const t of tracks) { const k = spId(t) || t.key, l = by.get(k); if (!l) by.set(k, [t]); else if (!l.some(x => x.cc === t.cc)) l.push(t); }
   return [...by.values()].map(l => { l.sort((a, b) => a.nat - b.nat); return { ...l[0], places: l }; }).sort((a, b) => a.nat - b.nat);
 }
-const where = t => [t, ...t.places.filter(p => p.cc !== t.cc)].map((p, i) => i ? `n.º ${p.nat} en ${COUNTRIES[p.cc].name}` : `<span class="text-fg font-semibold">N.º ${p.nat} en ${COUNTRIES[p.cc].name}</span>${moveMark(t.delta)}`);
-/* Buscador del inicio: todas las palabras deben estar en el título o el artista. Mira el Top 200 diario de los
-   seis países y las listas de metal. */
+const where = t => [t, ...t.places.filter(p => p.cc !== t.cc)].map((p, i) => i ? `${tx`n.º ${p.nat}`} ${COUNTRIES[p.cc].inn}` : `<span class="text-fg font-semibold">${tx`N.º ${p.nat}`} ${COUNTRIES[p.cc].inn}</span>${moveMark(t.delta)}`);
+/* Buscador general: todas las palabras deben estar en el título o el artista. Mira los rankings diarios de todos
+   los países y las listas de metal. */
 const SEARCH_SHOW = 30;
+const missing = n => !n ? "" : " " + (n > 1 ? tx`Faltan ${n} países por un fallo de conexión.` : tx`Falta un país por un fallo de conexión.`);
 function renderSearch() {
-  if (S.view !== "home") return;
+  if (S.view !== "search") return;
   const words = norm(W.q).split(" ").filter(Boolean); W.found = [];
-  $("homeResults").hidden = !words.length; $("homeBrowse").hidden = !!words.length;
+  $("homeResults").hidden = !words.length; $("searchHint").hidden = !!words.length;
   if (!words.length) return;
-  if (loadingWorld()) { $("homeFound").textContent = "Buscando…"; $("homeList").innerHTML = '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(3) + "</div>"; return; }
+  if (loadingWorld()) { $("homeFound").textContent = tx`Buscando…`; $("homeList").innerHTML = '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(3) + "</div>"; return; }
   const q = words.join(" "), hit = t => { const x = norm(t.title) + " " + norm(t.artist); return words.every(w => x.includes(w)); };
   /* Primero lo que coincide exactamente o empieza igual; después, por puesto. */
   const near = t => Math.min(...[norm(t.title), ...t.artist.split(", ").map(norm)].map(x => x === q ? 0 : x.startsWith(q) ? 1 : 2));
@@ -647,36 +692,59 @@ function renderSearch() {
   const seen = new Set(charts.map(libKey)), metal = [];
   for (const g of SUBGENRES) for (const t of [...W.subs[g.id]?.tracks || [], ...W.subs[g.id]?.fresh || []]) if (hit(t) && !seen.has(libKey(t))) { seen.add(libKey(t)); metal.push(t); }
   const all = [...charts, ...metal]; W.found = W.all ? all : all.slice(0, SEARCH_SHOW);
-  const typed = esc(W.q.trim()), out = `<a class="underline underline-offset-4 text-fg" href="https://open.spotify.com/search/${encodeURIComponent(W.q.trim())}" target="_blank" rel="noopener noreferrer">Buscar en Spotify</a>`;
-  $("homeFound").innerHTML = (all.length ? `${plural(all.length, "canción", "canciones")} con «${typed}»${charts.length ? "" : ". Ninguna está hoy en el Top 200 de los seis países"}.` : `«${typed}» no está hoy en el Top 200 de los seis países ni en las listas de metal. ${out}.`) + (W.failed ? ` Falta${W.failed > 1 ? "n" : ""} ${plural(W.failed, "país", "países")} por un fallo de conexión.` : "");
-  paintHTML($("homeList"), all.length ? `<ol data-section="search" class="grid gap-1.5">${W.found.map((t, i) => row(t, i, false, false, t.places ? where(t).join(" · ") : `En la lista de <span class="text-fg font-semibold">${SUBGENRES.find(g => g.id === t.sub).label}</span>`)).join("")}</ol>${all.length > W.found.length ? `<button class="btn mt-4" data-act="moreFound">Ver las ${all.length} canciones</button>` : ""}` : "");
+  const typed = esc(W.q.trim()), out = `<a class="underline underline-offset-4 text-fg" href="https://open.spotify.com/search/${encodeURIComponent(W.q.trim())}" target="_blank" rel="noopener noreferrer">${tx`Buscar en Spotify`}</a>`;
+  $("homeFound").innerHTML = (all.length ? tx`${plural(all.length, tx`canción`, tx`canciones`)} con «${typed}».` + (charts.length ? "" : " " + tx`Ninguna está hoy en los rankings de los países.`) : tx`«${typed}» no está hoy en los rankings de los países ni en las listas de metal.` + ` ${out}.`) + missing(W.failed);
+  paintHTML($("homeList"), all.length ? `<ol data-section="search" class="grid gap-1.5">${W.found.map((t, i) => row(t, i, false, false, t.places ? where(t).join(" · ") : tx`En la lista de <span class="text-fg font-semibold">${SUBGENRES.find(g => g.id === t.sub).label}</span>`)).join("")}</ol>${all.length > W.found.length ? `<button class="btn mt-4" data-act="moreFound">${tx`Ver las ${all.length} canciones`}</button>` : ""}` : "");
+}
+/* Primera vista: solo dos caminos, por país o por género. */
+function renderDoors() {
+  const covers = W.busy && !Object.keys(W.subs).length ? [] : doorCovers();
+  paintHTML($("homeDoors"), [
+    ["paises", tx`Top Canciones por País`, tx`Los rankings de hoy en ${countryList().length} países`, countryList().map(([cc]) => flag(cc, "w-9 sm:w-11")).join(""), "grid-cols-5"],
+    ["generos", tx`Top Canciones por Género`, tx`Metal, J-Pop, J-Rock, K-Pop y muchos más`, covers.length ? covers.map(t => img(t, "size-11 sm:size-14 rounded-lg", true)).join("") : W.busy ? '<span class="sk size-11 sm:size-14 rounded-lg"></span>'.repeat(8) : "", "grid-cols-4"],
+  ].map(([to, title, text, art, cols]) => `<a href="#${to}" class="group flex flex-col rounded-3xl bg-panel hover:bg-raise transition-colors p-6 sm:p-8 min-w-0 sm:min-h-72">
+      <h2 class="wide font-black text-[1.7rem] sm:text-4xl leading-[1.05] text-balance max-w-[22rem]">${title}</h2>
+      <p class="text-soft mt-3">${text}</p>
+      <span class="flex items-end justify-between gap-4 mt-auto pt-7"><span class="grid ${cols} gap-2">${art}</span>
+        <span class="grid place-items-center size-12 rounded-full bg-accent text-ink shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">${svg('<path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>')}</span></span></a>`).join(""));
+}
+/* La canción más alta de cada uno de los primeros géneros, sin repetir portada. */
+function doorCovers() {
+  const out = [];
+  for (const x of genreCards(worldTracks())) { const t = x.l.find(t => t.cover && !out.some(o => o.cover === t.cover || o.artist === t.artist)); if (t) out.push(t); if (out.length === 8) break; }
+  return out;
+}
+/* Géneros con canciones: primero metal, J-Pop, J-Rock y K-Pop, en ese orden; después, los demás de más a menos canciones. */
+function genreCards(all) {
+  const of = g => ({ g, l: all.filter(t => t.cats.has(g.id)) });
+  return [...SUBGENRES.filter(g => W.subs[g.id]).map(g => ({ g, l: W.subs[g.id].tracks })), ...SCENES.map(of), ...GENRES.map(of).sort((a, b) => b.l.length - a.l.length)].filter(x => x.l.length);
 }
 function renderHome() {
-  if (S.view !== "home") return;
-  renderSearch();
-  $("homeResume").innerHTML = S.known ? `<a href="#${S.cc}" class="btn h-12! px-5! bg-accent! text-ink!">${flag(S.cc, "w-6")}Seguir en ${COUNTRIES[S.cc].name}</a>` : "";
+  if (S.view === "home") return renderDoors();
+  if (S.view === "search") return renderSearch();
   const wait = loadingWorld();
-  paintHTML($("homeCountries"), Object.entries(COUNTRIES).map(([cc, c]) => { const w = W.by[cc], t = w?.tracks[0];
-    return `<a href="#${cc}" class="flex items-center gap-4 rounded-2xl bg-panel hover:bg-raise transition-colors p-3 min-w-0">
-      ${t ? img(t, "size-20 rounded-xl shrink-0", true) : `<div class="${wait ? "sk " : "bg-raise "}size-20 rounded-xl shrink-0"></div>`}
-      <span class="min-w-0"><span class="flex items-center gap-2 font-bold text-lg">${flag(cc, "w-6")}${c.name}</span>
-        <span class="block text-sm truncate mt-1">${t ? `<span class="text-mute">N.º 1</span> ${esc(t.title)}` : wait ? "…" : "Número 1 no disponible"}</span><span class="block text-sm text-soft truncate">${t ? esc(t.artist) : ""}</span></span></a>`; }).join(""));
-  const days = Object.values(W.by).map(w => w.day);
-  $("homeDay").textContent = `Cada país, con su número 1 en Spotify${days.length ? ` ${new Set(days).size === 1 ? "del " + fmtDay(days[0]) : "más reciente"}` : ""}.`;
-  if (wait) { $("homeGenres").innerHTML = '<div class="sk rounded-2xl h-24"></div>'.repeat(8); return; }
+  if (S.view === "countries") {
+    paintHTML($("homeCountries"), countryList().map(([cc, c]) => { const w = W.by[cc], t = w?.tracks[0];
+      return `<a href="#${cc}" class="flex lg:flex-col items-center lg:items-stretch gap-4 lg:gap-3 rounded-2xl bg-panel hover:bg-raise transition-colors p-3 min-w-0">
+      ${t ? img(t, "size-20 lg:size-auto lg:w-full lg:aspect-square rounded-xl shrink-0", true) : `<div class="${wait ? "sk " : "bg-raise "}size-20 lg:size-auto lg:w-full lg:aspect-square rounded-xl shrink-0"></div>`}
+      <span class="min-w-0 lg:px-1 lg:pb-1"><span class="flex items-center gap-2 font-bold text-lg leading-tight">${flag(cc, "w-6")}${c.name}</span>
+        <span class="block text-sm truncate mt-1">${t ? `<span class="text-mute">${tx`N.º ${1}`}</span> ${esc(t.title)}` : wait ? "…" : tx`Número 1 no disponible`}</span><span class="block text-sm text-soft truncate">${t ? esc(t.artist) : ""}</span></span></a>`; }).join(""));
+    $("homeDay").textContent = tx`Cada país, con su número 1 más reciente en Spotify. En China, en Apple Music.` + missing(W.failed);
+  }
+  if (S.view !== "genres") return;
+  if (wait) { $("homeGenres").innerHTML = '<div class="sk rounded-2xl h-24"></div>'.repeat(12); return; }
   const all = worldTracks(), none = all.filter(t => !t.cats.size).length;
-  $("homeGenreNote").textContent = `Las canciones de los seis países, juntas.${none ? ` ${none} de las ${all.length} no aparecen porque su género no se conoce o es demasiado general.` : ""} Los subgéneros de metal salen de la popularidad en Deezer.${W.failed ? ` Falta${W.failed > 1 ? "n" : ""} ${plural(W.failed, "país", "países")} por un fallo de conexión.` : ""}`;
-  const cards = GENRES.map(g => ({ g, l: all.filter(t => t.cats.has(g.id)) })).filter(x => x.l.length).sort((a, b) => b.l.length - a.l.length).concat(SUBGENRES.filter(g => W.subs[g.id]).map(g => ({ g, l: W.subs[g.id].tracks })));
-  paintHTML($("homeGenres"), cards.map(({ g, l }) => { const c = l.find(t => t.cover); return `
+  $("homeGenreNote").textContent = tx`Las canciones de todos los países, juntas. Las listas de metal salen de la popularidad en Deezer.` + (none ? " " + tx`${none} de ${all.length} canciones no aparecen porque su género no se conoce o es demasiado general.` : "") + missing(W.failed);
+  paintHTML($("homeGenres"), genreCards(all).map(({ g, l }) => { const c = l.find(t => t.cover); return `
     <a href="#genero/${g.id}" class="flex items-center justify-between gap-2 rounded-2xl bg-panel hover:bg-raise transition-colors p-3.5 sm:p-4 min-h-24 min-w-0">
-      <span class="min-w-0"><span class="block font-bold leading-snug">${esc(g.label)}</span><span class="block text-sm text-soft mt-1">${plural(l.length, "canción", "canciones")}</span></span>
-      ${c ? img(c, "size-14 rounded-lg shrink-0 max-[359px]:hidden", true) : ""}</a>`; }).join(""));
+      <span class="min-w-0"><span class="block font-bold max-sm:text-[15px] leading-snug">${esc(tr(g.label))}</span><span class="block text-sm text-soft mt-1">${plural(l.length, tx`canción`, tx`canciones`)}</span></span>
+      ${c ? img(c, "size-11 sm:size-14 rounded-lg shrink-0 max-[359px]:hidden", true) : ""}</a>`; }).join(""));
 }
-const genreTab = (g, n) => `<button class="chip shrink-0" data-gid="${g.id}" aria-pressed="${g.id === S.gid}">${esc(g.label)}<small>${n}</small></button>`;
-const countryTab = (cc, label, n) => `<button class="chip shrink-0 disabled:opacity-40 disabled:pointer-events-none" data-gcc="${cc}" aria-pressed="${cc === W.cc}" ${n ? "" : "disabled"}>${cc === "all" ? "" : flag(cc, "w-4")}${label}<small>${n}</small></button>`;
-const moreBtn = n => n > W.list.length ? `<button class="btn mt-4" data-act="moreGenre">Ver las ${n} canciones</button>` : "";
+const genreTab = (g, n) => `<button class="chip shrink-0" data-gid="${g.id}" aria-pressed="${g.id === S.gid}">${esc(tr(g.label))}<small>${n}</small></button>`;
+const countryTab = (cc, label, n) => `<button class="chip shrink-0" data-gcc="${cc}" aria-pressed="${cc === W.cc}">${cc === "all" ? "" : flag(cc, "w-4")}${label}<small>${n}</small></button>`;
+const moreBtn = n => n > W.list.length ? `<button class="btn mt-4" data-act="moreGenre">${tx`Ver las ${n} canciones`}</button>` : "";
 /* Movimiento desde el día anterior, para ver qué novedades están subiendo. */
-const moveMark = d => d === "new" ? ' <span class="text-accent font-semibold whitespace-nowrap">Entra hoy</span>' : d > 0 ? ` <span class="text-emerald-400 font-semibold whitespace-nowrap" title="Sube ${d} desde el día anterior">▲ ${d}</span>` : d < 0 ? ` <span class="text-rose-400 font-semibold whitespace-nowrap" title="Baja ${-d} desde el día anterior">▼ ${-d}</span>` : "";
+const moveMark = d => d === "new" ? ' <span class="text-accent font-semibold whitespace-nowrap">' + tx`Entra hoy` + "</span>" : d > 0 ? ` <span class="text-emerald-400 font-semibold whitespace-nowrap" title="${tx`Sube ${d}`}. ${tx`Respecto al día anterior`}">▲ ${d}</span>` : d < 0 ? ` <span class="text-rose-400 font-semibold whitespace-nowrap" title="${tx`Baja ${-d}`}. ${tx`Respecto al día anterior`}">▼ ${-d}</span>` : "";
 /* Aplica el orden y el filtro de lanzamiento. «every» son todas las canciones y «top» las que tienen puesto. */
 function releaseView(every, top) {
   const dated = every.filter(releaseText), since = new Date(Date.now() - 365 * DAY).toISOString().slice(0, 7);
@@ -684,26 +752,28 @@ function releaseView(every, top) {
   for (const t of dated) { if (t.release.slice(0, 7) >= since) add(months, t.release.slice(0, 7)); add(years, t.release.slice(0, 4)); }
   if (W.rel && !months.has(W.rel) && !years.has(W.rel)) W.rel = "";
   const desc = m => [...m].sort((a, b) => b[0].localeCompare(a[0])), opt = (v, label, n) => `<option value="${v}">${label}${n ? ` (${n})` : ""}</option>`;
-  $("genreRel").innerHTML = opt("", "Cualquier fecha") + (months.size ? `<optgroup label="Por mes">${desc(months).map(([m, n]) => opt(m, cap(monthName(m)), n)).join("")}</optgroup>` : "") + (years.size ? `<optgroup label="Por año">${desc(years).map(([y, n]) => opt(y, y, n)).join("")}</optgroup>` : "");
+  $("genreRel").innerHTML = opt("", tx`Cualquier fecha`) + (months.size ? `<optgroup label="${tx`Por mes`}">${desc(months).map(([m, n]) => opt(m, cap(monthName(m)), n)).join("")}</optgroup>` : "") + (years.size ? `<optgroup label="${tx`Por año`}">${desc(years).map(([y, n]) => opt(y, y, n)).join("")}</optgroup>` : "");
   $("genreRel").value = W.rel; $("relBox").hidden = false;
-  setHTML($("genreSort"), [["top", "Más populares"], ["new", "Más recientes"]].map(([k, label]) => `<button data-gsort="${k}" aria-pressed="${k === W.sort}" class="rounded-full h-10 px-4 text-sm font-semibold cursor-pointer whitespace-nowrap ${k === W.sort ? "bg-accent text-ink" : "text-soft hover:text-fg"}">${label}</button>`).join(""));
+  setHTML($("genreSort"), [["top", tx`Más populares`], ["new", tx`Más recientes`]].map(([k, label]) => `<button data-gsort="${k}" aria-pressed="${k === W.sort}" class="rounded-full h-10 px-4 text-sm font-semibold cursor-pointer whitespace-nowrap ${k === W.sort ? "bg-accent text-ink" : "text-soft hover:text-fg"}">${label}</button>`).join(""));
   const byDate = W.sort === "new", full = W.rel ? dated.filter(t => t.release.startsWith(W.rel)) : byDate ? dated : top;
   const out = byDate ? [...full].sort((a, b) => b.release.localeCompare(a.release)) : full, none = every.length - dated.length;
-  $("relNote").textContent = (byDate || W.rel) && none ? `${none === 1 ? "Una canción no aparece" : `${none} canciones no aparecen`} porque no se conoce su fecha de lanzamiento con seguridad.` : "";
+  $("relNote").textContent = (byDate || W.rel) && none ? tx`Canciones que no aparecen porque no se conoce su fecha de lanzamiento con seguridad: ${none}.` : "";
   W.list = W.more ? out : out.slice(0, GENRE_SHOW);
   return out;
 }
+const boxText = (title, text, cls = "") => `<div class="rounded-2xl bg-panel p-6 ${cls}"><p class="font-bold">${title}</p><p class="text-sm text-soft mt-1">${text}</p></div>`;
 function paintGenre(full, signal) {
-  const item = (t, i) => row(t, i, false, false, `<span class="text-fg font-semibold">${releaseText(t) || "Fecha no disponible"}</span> · ${signal(t)}`);
+  const item = (t, i) => row(t, i, false, false, `<span class="text-fg font-semibold">${releaseText(t) || tx`Fecha no disponible`}</span> · ${signal(t)}`);
   const list = (l, cls = "") => `<ol data-section="genre" class="grid gap-1.5 ${cls}">${l.map(item).join("")}</ol>`;
   const months = W.sort === "new" ? [...new Set(W.list.map(t => t.release.slice(0, 7)))] : [];
-  paintHTML($("genreBody"), !full.length ? '<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No hay canciones con esta selección</p><p class="text-sm text-soft mt-1">Elige otro género, país o fecha.</p></div>'
+  paintHTML($("genreBody"), !full.length ? boxText(tx`No hay canciones con esta selección`, tx`Elige otro género, país o fecha.`)
     : (months.length ? months.map(m => `<section class="mt-7"><h3 class="wide font-extrabold text-xl">${cap(monthName(m))}</h3>${list(W.list.filter(t => t.release.startsWith(m)), "mt-3")}</section>`).join("") : list(W.list)) + moreBtn(full.length));
 }
 /* Pestañas de todos los géneros. Al entrar se deja a la vista la elegida. */
 function renderGenreTabs(all) {
   const tabs = $("genreTabs");
-  setHTML(tabs, GENRES.map(x => [x, all.filter(t => t.cats.has(x.id)).length]).filter(([x, n]) => n || x.id === S.gid).concat(SUBGENRES.filter(x => W.subs[x.id]).map(x => [x, W.subs[x.id].tracks.length])).map(x => genreTab(...x)).join(""));
+  const l = genreCards(all); if (!l.some(x => x.g.id === S.gid)) l.push({ g: CHART_GENRES.find(g => g.id === S.gid), l: [] });
+  setHTML(tabs, l.filter(x => x.g).map(x => genreTab(x.g, x.l.length)).join(""));
   const on = tabs.querySelector('[aria-pressed="true"]');
   if (on && W.shown !== S.gid) { tabs.scrollLeft += on.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 16; W.shown = S.gid; }
 }
@@ -712,7 +782,7 @@ function renderSubgenre(g) {
   $("genreTitle").textContent = g.label; W.list = [];
   if (!D) {
     for (const id of ["genreCountries", "genreNote"]) $(id).innerHTML = "";
-    $("genreBody").innerHTML = W.busy ? '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>" : '<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se ha podido cargar esta lista</p><p class="text-sm text-soft mt-1">Revisa la conexión y vuelve a entrar.</p></div>';
+    $("genreBody").innerHTML = W.busy ? '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>" : boxText(tx`No se ha podido cargar esta lista`, tx`Revisa la conexión y vuelve a entrar.`);
     return;
   }
   renderGenreTabs(worldTracks());
@@ -720,18 +790,18 @@ function renderSubgenre(g) {
   /* Las novedades solo entran al ordenar o filtrar por fecha: no forman parte de la lista de populares. */
   const all = [...D.tracks, ...D.fresh], base = W.cc === "all" ? all : all.filter(t => t.origin.includes(W.cc.toUpperCase()));
   const view = releaseView(base, base.filter(t => t.nat));
-  $("genreNote").textContent = `Canciones de ${D.artists} artistas que MusicBrainz clasifica como ${g.label}, con su popularidad mundial en Deezer del ${fmtDay(D.day)}: no mide lo que suena en cada país. «Más populares» lleva tres canciones por artista como máximo, y «Más recientes» suma sus lanzamientos del último año.`;
-  setHTML($("genreCountries"), countryTab("all", "Todos los artistas", D.tracks.length) + Object.entries(COUNTRIES).map(([cc, C]) => countryTab(cc, "Artistas " + C.adj, of(cc).length)).join(""));
-  paintGenre(view, t => esc(originText(t) || "Origen sin confirmar"));
+  $("genreNote").textContent = tx`Canciones de ${D.artists} artistas que MusicBrainz clasifica como ${g.label}, con su popularidad mundial en Deezer del ${fmtDay(D.day)}: no mide lo que suena en cada país. «Más populares» lleva tres canciones por artista como máximo, y «Más recientes» suma sus lanzamientos del último año.`;
+  setHTML($("genreCountries"), countryTab("all", tx`Todos los artistas`, D.tracks.length) + countryList().filter(([cc]) => of(cc).length).map(([cc, C]) => countryTab(cc, tx`Artistas ${C.adj}`, of(cc).length)).join(""));
+  paintGenre(view, t => esc(originText(t) || tx`Origen sin confirmar`));
 }
 function renderGenre() {
   if (S.view !== "genre") return;
   const sub = SUBGENRES.find(x => x.id === S.gid); if (sub) return renderSubgenre(sub);
-  const g = GENRES.find(x => x.id === S.gid), ccs = Object.keys(W.by), wait = loadingWorld();
-  $("genreTitle").textContent = g.label;
+  const g = CHART_GENRES.find(x => x.id === S.gid), ccs = Object.keys(W.by), wait = loadingWorld();
+  $("genreTitle").textContent = tr(g.label);
   if (wait || !ccs.length) {
     for (const id of ["genreTabs", "genreCountries", "genreNote"]) $(id).innerHTML = ""; W.list = [];
-    $("genreBody").innerHTML = wait ? '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>" : '<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se han podido cargar los rankings</p><p class="text-sm text-soft mt-1">Revisa la conexión y vuelve a entrar.</p></div>';
+    $("genreBody").innerHTML = wait ? '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>" : boxText(tx`No se han podido cargar los rankings`, tx`Revisa la conexión y vuelve a entrar.`);
     return;
   }
   const all = worldTracks(), mine = all.filter(t => t.cats.has(g.id));
@@ -739,10 +809,14 @@ function renderGenre() {
   /* Con un país elegido manda el puesto de ese país. */
   const full = W.cc === "all" ? mine : mine.filter(t => t.places.some(p => p.cc === W.cc)).map(t => ({ ...t.places.find(p => p.cc === W.cc), places: t.places })).sort((a, b) => a.nat - b.nat);
   const view = releaseView(full, full);
-  $("genreNote").textContent = (W.cc === "all" ? `Canciones del Top 200 diario de Spotify de los seis países, ${W.sort === "new" ? "de la más nueva a la más antigua" : "ordenadas por su mejor puesto en cualquiera de ellos"}.` : `Canciones del Top 200 diario de Spotify en ${COUNTRIES[W.cc].name}, ${W.sort === "new" ? "de la más nueva a la más antigua" : "ordenadas por su puesto"}.`) + (W.failed ? ` No se ha podido leer ${plural(W.failed, "país", "países")}.` : "");
+  const newest = W.sort === "new", C = COUNTRIES[W.cc], vague = g.from ? all.filter(t => t.origin.includes(g.from) && !t.cats.size).length : 0;
+  $("genreNote").textContent = [
+    g.from && (g.id === "jrock" ? tx`Canciones catalogadas como rock, de artistas con origen confirmado en Japón.` : g.id === "jpop" ? tx`Canciones catalogadas como pop, de artistas con origen confirmado en Japón.` : tx`Canciones catalogadas como pop, de artistas con origen confirmado en Corea del Sur, o como K-Pop.`),
+    C ? newest ? tx`Canciones del ${topName(W.cc)} diario de ${svcName(W.cc)}, de la más nueva a la más antigua.` : tx`Canciones del ${topName(W.cc)} diario de ${svcName(W.cc)}, ordenadas por su puesto.` : newest ? tx`Canciones de los rankings diarios de todos los países, de la más nueva a la más antigua.` : tx`Canciones de los rankings diarios de todos los países, ordenadas por su mejor puesto en cualquiera de ellos.`,
+    vague && tx`Canciones de artistas de ese país que no aparecen porque ninguna fuente indica su género exacto: ${vague}.`].filter(Boolean).join(" ") + missing(W.failed);
   renderGenreTabs(all);
-  setHTML($("genreCountries"), [["all", "Todos los países", mine.length], ...ccs.sort((a, b) => Object.keys(COUNTRIES).indexOf(a) - Object.keys(COUNTRIES).indexOf(b)).map(cc => [cc, COUNTRIES[cc].name, mine.filter(t => t.places.some(p => p.cc === cc)).length])].map(x => countryTab(...x)).join(""));
-  const few = l => l.slice(0, 3).join(" · ") + (l.length > 3 ? ` y ${l.length - 3} más` : "");
+  setHTML($("genreCountries"), [["all", tx`Todos los países`, mine.length], ...countryList().filter(([cc]) => W.by[cc]).map(([cc, C]) => [cc, C.name, mine.filter(t => t.places.some(p => p.cc === cc)).length]).filter(x => x[2])].map(x => countryTab(...x)).join(""));
+  const few = l => l.slice(0, 3).join(" · ") + (l.length > 3 ? " " + tx`y ${l.length - 3} más` : "");
   paintGenre(view, t => few(where(t)));
 }
 
@@ -770,17 +844,17 @@ function renderNew() {
   const C = COUNTRIES[S.cc], iso = S.cc.toUpperCase(); 
   if (NV.error || !NV.day || NV.cc !== S.cc) {
     $("newNote").textContent = ""; $("newChips").innerHTML = "";
-    $("newBody").innerHTML = NV.error ? `<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se han podido cargar las novedades</p><p class="text-sm text-soft mt-1">${esc(NV.error)}. Revisa la conexión y vuelve a entrar.</p></div>` : '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>";
+    $("newBody").innerHTML = NV.error ? boxText(tx`No se han podido cargar las novedades`, `${esc(NV.error)}. ${tx`Revisa la conexión y vuelve a entrar.`}`) : '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>";
     return;
   }
   const local = NV.tracks.filter(t => t.origin.includes(iso)); NV.list = NV.local ? local : NV.tracks;
-  $("newNote").textContent = `Lanzadas en los últimos ${NEW_DAYS} días y presentes en el Top 200 de Spotify del ${fmtDay(NV.day)}. Las más recientes van primero.${NV.unknown ? ` De ${plural(NV.unknown, "canción", "canciones")} de esa lista no se conoce la fecha.` : ""}`;
+  $("newNote").textContent = tx`Lanzadas en los últimos ${NEW_DAYS} días y presentes en el ${topName(S.cc)} de ${svcName(S.cc)} del ${fmtDay(NV.day)}. Las más recientes van primero.` + (NV.unknown ? " " + tx`Canciones de esa lista sin fecha conocida: ${NV.unknown}.` : "");
   const chip = (v, label, n) => `<button class="chip shrink-0" data-new="${v}" aria-pressed="${NV.local === (v === "local")}">${label}<small>${n}</small></button>`;
-  setHTML($("newChips"), chip("all", "Todas", NV.tracks.length) + chip("local", "Artistas " + C.adj, local.length));
+  setHTML($("newChips"), chip("all", tx`Todas`, NV.tracks.length) + chip("local", tx`Artistas ${C.adj}`, local.length));
   const months = [...new Set(NV.list.map(t => t.release.slice(0, 7)))];
-  paintHTML($("newBody"), months.map(m => { const l = NV.list.filter(t => t.release.startsWith(m)); return `<section class="mt-7"><h3 class="wide font-extrabold text-xl">${cap(monthName(m))} <span class="text-sm font-semibold text-mute">${plural(l.length, "canción", "canciones")}</span></h3>
+  paintHTML($("newBody"), months.map(m => { const l = NV.list.filter(t => t.release.startsWith(m)); return `<section class="mt-7"><h3 class="wide font-extrabold text-xl">${cap(monthName(m))} <span class="text-sm font-semibold text-mute">${plural(l.length, tx`canción`, tx`canciones`)}</span></h3>
     <ol data-section="new" class="mt-3 grid gap-1.5">${l.map((t, i) => row(t, i, false, false, `<span class="text-fg font-semibold">${releaseText(t)}</span>${genreLabel(t) ? " · " + esc(genreLabel(t)) : ""}`)).join("")}</ol></section>`; }).join("")
-    || `<div class="rounded-2xl bg-panel p-6 mt-4"><p class="font-bold">No hay canciones nuevas ${NV.local ? `de artistas ${C.adj} ` : ""}en el Top 200</p><p class="text-sm text-soft mt-1">${NV.local ? "Prueba con «Todas»." : "Vuelve en unos días."}</p></div>`);
+    || boxText(tx`No hay canciones nuevas con esta selección`, NV.local ? tx`Prueba con «Todas».` : tx`Vuelve en unos días.`, "mt-4"));
 }
 
 const RD = { cc: null, day: "", tracks: [], hist: {}, error: "", busy: false, local: false, noXmas: false, period: "day", more: {}, lists: {}, req: 0 };
@@ -807,14 +881,14 @@ function weekAgo() {
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 function spark(t) {
   const days = Object.keys(RD.hist).sort().slice(-14); if (days.length < 3) return "";
-  const pts = days.map((d, i) => [i / (days.length - 1) * 60 + 2, RD.hist[d].indexOf(t.sp)]);
+  const pts = days.map((d, i) => [i / (days.length - 1) * 60 + 2, RD.hist[d].indexOf(t.key)]);
   let d = "", up = false; for (const [x, r] of pts) { if (r < 0) { up = false; continue; } d += `${up ? "L" : "M"}${x.toFixed(1)} ${(2 + r / 199 * 16).toFixed(1)}`; up = true; }
-  return `<svg viewBox="0 0 64 20" class="inline-block w-16 h-5 ml-2 align-middle text-accent" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Puesto en los últimos ${days.length} días"><path d="${d}"/></svg>`;
+  return `<svg viewBox="0 0 64 20" class="inline-block w-16 h-5 ml-2 align-middle text-accent" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${tx`Puesto en los últimos ${days.length} días`}"><path d="${d}"/></svg>`;
 }
 function radarLists() {
   const iso = S.cc.toUpperCase(), ts = RD.tracks.filter(t => (!RD.local || t.origin.includes(iso)) && (!RD.noXmas || !categories(t).has("xmas")));
   const wk = weekAgo(), old = wk && RD.hist[wk], period = old ? RD.period : "day";
-  const jump = t => { if (period === "day") return typeof t.delta === "number" ? t.delta : 0; const i = old.indexOf(t.sp); return i < 0 ? 0 : i + 1 - t.nat; };
+  const jump = t => { if (period === "day") return typeof t.delta === "number" ? t.delta : 0; const i = old.indexOf(t.key); return i < 0 ? 0 : i + 1 - t.nat; };
   return { wk, period, jump,
     enter: ts.filter(t => typeof t.delta === "string").sort((a, b) => (a.delta === "re") - (b.delta === "re") || a.nat - b.nat),
     up: ts.map(t => [jump(t), t]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).map(x => x[1]),
@@ -825,27 +899,26 @@ function renderRadar() {
   const C = COUNTRIES[S.cc]; 
   if (RD.error || !RD.tracks.length) {
     $("radarNote").textContent = ""; $("radarChips").innerHTML = "";
-    $("radarBody").innerHTML = RD.error ? `<div class="rounded-2xl bg-panel p-6"><p class="font-bold">No se han podido cargar las novedades</p><p class="text-sm text-soft mt-1">${esc(RD.error)}. Revisa la conexión y vuelve a entrar.</p></div>` : '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>";
+    $("radarBody").innerHTML = RD.error ? boxText(tx`No se han podido cargar las novedades`, `${esc(RD.error)}. ${tx`Revisa la conexión y vuelve a entrar.`}`) : '<div class="grid gap-1.5">' + '<div class="sk rounded-xl h-20"></div>'.repeat(6) + "</div>";
     return;
   }
   const L = radarLists(), saved = Object.keys(RD.hist).length, xmas = RD.tracks.filter(t => categories(t).has("xmas")).length;
   RD.lists = { enter: L.enter, up: L.up, fresh: L.fresh };
-  $("radarNote").textContent = `Cambios en el Top 200 de Spotify del ${fmtDay(Date.parse(RD.day + "T12:00:00"))}.`;
+  $("radarNote").textContent = tx`Cambios en el ${topName(S.cc)} de ${svcName(S.cc)} del ${fmtDay(Date.parse(RD.day + "T12:00:00"))}.`;
   const chip = (k, label, on) => `<button class="chip shrink-0" data-radar="${k}" aria-pressed="${!!on}">${label}</button>`;
-  setHTML($("radarChips"), chip("local", "Solo artistas " + C.adj, RD.local) + (xmas ? chip("noXmas", "Sin canciones de Navidad", RD.noXmas) : ""));
+  setHTML($("radarChips"), chip("local", tx`Solo artistas ${C.adj}`, RD.local) + (xmas ? chip("noXmas", tx`Sin canciones de Navidad`, RD.noXmas) : ""));
   const block = (key, title, sub, signal, extra = "") => {
     const l = L[key], n = RD.more[key] ? l.length : SHOW;
     return `<section class="mt-8" data-section="${key}"><h3 class="wide font-extrabold text-lg sm:text-xl">${title}</h3><p class="text-sm text-soft mt-1 max-w-prose">${sub}</p>${extra}
-      <ul class="mt-3 grid gap-1.5">${l.length ? l.slice(0, n).map((t, i) => row({ ...t, rank: t.nat }, i, false, false, signal(t))).join("") : '<li class="rounded-xl bg-panel p-4 text-sm text-soft">Hoy no hay ninguna.</li>'}</ul>
-      ${l.length > n ? `<button class="btn mt-3" data-radar="more:${key}">Ver las ${l.length}</button>` : ""}</section>`;
+      <ul class="mt-3 grid gap-1.5">${l.length ? l.slice(0, n).map((t, i) => row({ ...t, rank: t.nat }, i, false, false, signal(t))).join("") : `<li class="rounded-xl bg-panel p-4 text-sm text-soft">${RD.tracks.every(t => t.delta == null) ? tx`Todavía no hay un día anterior con el que comparar. Estará listo mañana.` : tx`Hoy no hay ninguna.`}</li>`}</ul>
+      ${l.length > n ? `<button class="btn mt-3" data-radar="more:${key}">${tx`Ver las ${l.length} canciones`}</button>` : ""}</section>`;
   };
-  const first = d => d.split("-").reverse().slice(0, 2).join("/");
   const next = new Date(Date.parse(Object.keys(RD.hist).sort()[0] + "T12:00:00") + 7 * DAY);
-  const period = `<div class="flex flex-wrap items-center gap-2 mt-3">${chip("day", "Desde el día anterior", L.period === "day")}${L.wk ? chip("week", "En 7 días", L.period === "week") : saved ? `<span class="text-sm text-mute">La comparación a 7 días estará lista con el ranking del ${fmtDay(next)}.</span>` : ""}</div>`;
+  const period = `<div class="flex flex-wrap items-center gap-2 mt-3">${chip("day", tx`Desde el día anterior`, L.period === "day")}${L.wk ? chip("week", tx`En 7 días`, L.period === "week") : saved ? `<span class="text-sm text-mute">${tx`La comparación a 7 días estará lista con el ranking del ${fmtDay(next)}.`}</span>` : ""}</div>`;
   paintHTML($("radarBody"),
-    block("fresh", `Artistas ${C.adj} que despegan`, `Canciones de artistas locales con ${RECENT} días o menos en el Top 200, de mejor a peor puesto.`, t => `${plural(t.days, "día", "días")} en el Top 200, mejor puesto ${t.peak}${spark(t)}`) +
-    block("up", "Las que más suben", L.period === "week" ? `Puestos ganados desde el ${first(L.wk)}.` : "Puestos ganados desde el día anterior.", t => `Sube ${plural(L.jump(t), "puesto", "puestos")}: del ${t.nat + L.jump(t)} al ${t.nat}${spark(t)}`, period) +
-    block("enter", "Entran al Top 200", "No estaban el día anterior. Primero las que aparecen por primera vez.", t => (t.delta === "new" ? '<span class="text-accent font-semibold">Nueva</span>' : `Vuelve, suma ${plural(t.days, "día", "días")} en el Top 200`) + spark(t)));
+    (C.svc ? "" : block("fresh", tx`Artistas ${C.adj} que despegan`, tx`Canciones de artistas locales con ${RECENT} días o menos en el Top 200, de mejor a peor puesto.`, t => tx`${plural(t.days, tx`día`, tx`días`)} en el Top 200, mejor puesto ${t.peak}` + spark(t))) +
+    block("up", tx`Las que más suben`, L.period === "week" ? tx`Puestos ganados desde el ${fmtDay(noon(L.wk))}.` : tx`Puestos ganados desde el día anterior.`, t => tx`Sube ${plural(L.jump(t), tx`puesto`, tx`puestos`)}: del ${t.nat + L.jump(t)} al ${t.nat}` + spark(t), period) +
+    block("enter", tx`Entran al ${topName(S.cc)}`, tx`No estaban el día anterior. Primero las que aparecen por primera vez.`, t => (t.delta === "new" ? `<span class="text-accent font-semibold">${tx`Nueva`}</span>` : tx`Vuelve a la lista` + (t.days ? " · " + tx`${plural(t.days, tx`día`, tx`días`)} en total` : "")) + spark(t)));
 }
 
 /* ───────────── Corrección de orígenes ───────────── */
@@ -859,12 +932,12 @@ async function openOrigins() {
 function renderOrigins() {
   const q = norm($("orQ").value), un = a => !originOf(a.id, a.origin).length, list = OR.all.filter(a => q ? norm(a.name).includes(q) : un(a) || fixes[a.id]).slice(0, 40);
   const left = OR.all.filter(un).length;
-  $("orNote").textContent = !OR.all.length ? "No se han podido leer los artistas." : q ? `${list.length} ${list.length === 1 ? "artista" : "artistas"}` : left ? `${COUNTRIES[S.cc].name}: ${plural(left, "artista", "artistas")} sin origen confirmado.` : `${COUNTRIES[S.cc].name}: todos los artistas tienen origen. Busca uno para corregirlo.`;
+  $("orNote").textContent = !OR.all.length ? tx`No se han podido leer los artistas.` : q ? plural(list.length, tx`artista`, tx`artistas`) : `${COUNTRIES[S.cc].name}: ` + (left ? tx`${plural(left, tx`artista`, tx`artistas`)} sin origen confirmado.` : tx`todos los artistas tienen origen. Busca uno para corregirlo.`);
   const base = Object.keys(COUNTRIES).map(c => c.toUpperCase());
   $("orList").innerHTML = list.map(a => {
     const o = originOf(a.id, a.origin), v = o.join(","), opts = [...new Set([...base, ...a.origin, ...o])];
-    return `<li class="rounded-xl bg-raise p-3 flex flex-wrap items-center gap-x-3 gap-y-2"><span class="min-w-0 grow basis-40"><span class="font-semibold block break-words">${esc(a.name)}</span><span class="text-xs text-mute">N.º ${a.nat}${fixes[a.id] ? " · corregido por ti" : ""}</span></span>
-      <select data-artist="${esc(a.id)}" class="field h-10! bg-ink!" aria-label="Origen de ${esc(a.name)}"><option value="">Sin confirmar</option>${opts.map(c => `<option value="${c}" ${c === v ? "selected" : ""}>${esc(regionName(c))}</option>`).join("")}${o.length > 1 ? `<option value="${v}" selected>${esc(o.map(regionName).join(" / "))}</option>` : ""}${a.origin.length || fixes[a.id] ? '<option value="*">Volver al dato original</option>' : ""}<option value="ZZ" ${v === "ZZ" ? "selected" : ""}>Otro país</option></select></li>`;
+    return `<li class="rounded-xl bg-raise p-3 flex flex-wrap items-center gap-x-3 gap-y-2"><span class="min-w-0 grow basis-40"><span class="font-semibold block break-words">${esc(a.name)}</span><span class="text-xs text-mute">${tx`N.º ${a.nat}`}${fixes[a.id] ? " · " + tx`corregido por ti` : ""}</span></span>
+      <select data-artist="${esc(a.id)}" class="field h-10! bg-ink!" aria-label="${tx`Origen`}: ${esc(a.name)}"><option value="">${tx`Sin confirmar`}</option>${opts.map(c => `<option value="${c}" ${c === v ? "selected" : ""}>${esc(regionName(c))}</option>`).join("")}${o.length > 1 ? `<option value="${v}" selected>${esc(o.map(regionName).join(" / "))}</option>` : ""}${a.origin.length || fixes[a.id] ? `<option value="*">${tx`Volver al dato original`}</option>` : ""}<option value="ZZ" ${v === "ZZ" ? "selected" : ""}>${tx`Otro país`}</option></select></li>`;
   }).join("");
   $("orSave").hidden = !Object.keys(fixes).length;
   const m = location.hostname.match(/^([\w-]+)\.github\.io$/), repo = location.pathname.split("/")[1];
@@ -873,7 +946,7 @@ function renderOrigins() {
 async function fixOrigin(id, v) {
   const a = OR.all.find(x => x.id === id); if (!a) return;
   if (v === "*") delete fixes[id]; else fixes[id] = { nombre: a.name, paises: v ? v.split(",") : [] };
-  if (!store.set("originfix", fixes)) toast("El navegador no permite guardar datos: el cambio se perderá al cerrar la página");
+  if (!store.set("originfix", fixes)) toast(tx`El navegador no permite guardar datos: el cambio se perderá al cerrar la página`);
   renderOrigins();
   if (isSpotify(S.chart?.source)) { S.chart = null; await load(); }
   loadRadar();
@@ -881,8 +954,8 @@ async function fixOrigin(id, v) {
 async function copyFixes() {
   try {
     const f = await getJSON("datos/origenes.json"); Object.assign(f.artistas, fixes);
-    await navigator.clipboard.writeText(JSON.stringify(f, null, 2) + "\n"); toast("Texto copiado");
-  } catch { toast("No se ha podido copiar el texto. Inténtalo de nuevo con conexión."); }
+    await navigator.clipboard.writeText(JSON.stringify(f, null, 2) + "\n"); toast(tx`Texto copiado`);
+  } catch { toast(tx`No se ha podido copiar el texto. Inténtalo de nuevo con conexión.`); }
 }
 
 /* ───────────── Biblioteca ───────────── */
@@ -891,7 +964,7 @@ function toggleFav(t) {
   const k = libKey(t), had = library.some(x => libKey(x) === k);
   if (had) library = library.filter(x => libKey(x) !== k);
   else { const { id, sp = spId(t), appleId, deezerId, hasPreview, title, artist, album, cover, url, preview, primary, genreIds, genreNames, origin } = t; library.unshift({ id, sp, appleId, deezerId, hasPreview, title, artist, album, cover, url, preview, primary, genreIds, genreNames, origin, cc: t.cc || S.cc, links: searchLinks(t), saved: Date.now() }); }
-  toast(store.set("library", library) ? (had ? "Eliminada de Mi biblioteca" : "Guardada en Mi biblioteca") : "El navegador no permite guardar datos: la biblioteca se perderá al cerrar la página");
+  toast(store.set("library", library) ? (had ? tx`Eliminada de Mi biblioteca` : tx`Guardada en Mi biblioteca`) : tx`El navegador no permite guardar datos: la biblioteca se perderá al cerrar la página`);
   if (typeof Cuenta !== "undefined") Cuenta.cambio(t, had);
   renderNav(); refreshRows();
 }
@@ -905,15 +978,16 @@ function refreshRows() {
 /* ───────────── Ficha de una canción ─────────────
    Reúne lo guardado de la canción en su país: puesto de hoy, récord, semana, mes e historial diario. */
 const SG = { t: null, cc: "", queue: [], req: 0, data: null };
-const num = n => new Intl.NumberFormat("es").format(n);
+const num = n => new Intl.NumberFormat(locale()).format(n);
 const noon = d => Date.parse(d + "T12:00:00");
 async function openSong(t, cc, queue) {
   Object.assign(SG, { t, cc, queue, data: null }); const req = ++SG.req;
   renderSong(); if (!$("song").open) $("song").showModal(); $("song").scrollTop = 0;
   if (t.sub) return;
-  const [day, week, month, hist] = await Promise.all([ranking(cc), ranking(cc, "week"), ranking(cc, "month"), dataFile("historial/" + cc)].map(p => p.catch(() => null)));
+  const only = COUNTRIES[cc].svc;   // sin ranking semanal ni mensual
+  const [day, week, month, hist] = await Promise.all([ranking(cc), only ? null : ranking(cc, "week"), only ? null : ranking(cc, "month"), dataFile("historial/" + cc)].map(p => p?.catch(() => null)));
   if (req !== SG.req) return;
-  const id = spId(t), find = r => r && id ? r.tracks.find(x => x.sp === id) : null;
+  const id = only ? t.appleId && "a" + t.appleId : spId(t), find = r => r && id ? r.tracks.find(x => x.key === id) : null;
   SG.data = { id, day, week, month, now: find(day), wk: find(week), mo: find(month), hist: hist && id ? songDays(hist, id) : [] };
   renderSong();
 }
@@ -927,53 +1001,53 @@ function songDays(hist, id) {
   }
   return out;
 }
-const dayText = p => p.rank ? `N.º ${p.rank}` : p.rank === null ? "Fuera del Top 200" : "Sin datos";
-function songMove(d) { return d === "new" ? "Nueva en la lista" : d === "re" ? "Vuelve a la lista" : d > 0 ? `<span class="text-emerald-400">▲ ${d}</span> desde el día anterior` : d < 0 ? `<span class="text-rose-400">▼ ${-d}</span> desde el día anterior` : d === 0 ? "Igual que el día anterior" : ""; }
+const dayText = p => p.rank ? tx`N.º ${p.rank}` : p.rank === null ? tx`Fuera del ${topName(SG.cc)}` : tx`Sin datos`;
+function songMove(d) { return d === "new" ? tx`Nueva en la lista` : d === "re" ? tx`Vuelve a la lista` : d > 0 ? `<span class="text-emerald-400">▲ ${d}</span> ${tx`desde el día anterior`}` : d < 0 ? `<span class="text-rose-400">▼ ${-d}</span> ${tx`desde el día anterior`}` : d === 0 ? tx`Igual que el día anterior` : ""; }
 function renderSong() {
   const { t, cc, data: D } = SG; if (!t) return;
   const C = COUNTRIES[cc], body = $("songBody"), f = body.contains(document.activeElement) && document.activeElement.dataset.act, open = body.querySelector("details")?.open;
   const cell = (k, v, s) => `<div class="bg-raise rounded-xl p-3.5 min-w-0"><dt class="text-xs text-mute">${k}</dt><dd class="wide font-extrabold text-lg leading-tight mt-1">${v}</dd><dd class="text-xs text-soft mt-1">${s || ""}</dd></div>`;
-  const about = [t.album, releaseText(t) ? `Lanzamiento: ${monthName(t.release.slice(0, 7))}` : ""].filter(Boolean).join(" · "), kind = [genreLabel(t), originText(t)].filter(Boolean).join(" · ");
+  const about = [t.album, releaseText(t) ? `${tx`Lanzamiento`}: ${monthName(t.release.slice(0, 7))}` : ""].filter(Boolean).join(" · "), kind = [genreLabel(t), originText(t)].filter(Boolean).join(" · ");
   const seen = D?.hist.filter(p => p.rank) || [], last = seen.at(-1);
   let h = "";
-  if (t.sub) h = `<dl class="grid grid-cols-2 gap-2 mt-5">${cell("Puesto en la lista", t.nat ? "N.º " + t.nat : "Novedad", "De " + SUBGENRES.find(g => g.id === t.sub).label)}${cell("País del artista", esc(originText(t)) || "Sin confirmar", "Según MusicBrainz")}</dl><p class="mt-4 text-sm text-soft">La lista ordena por popularidad en Deezer en todo el mundo. No hay historial de puestos para estas canciones.</p>`;
+  if (t.sub) h = `<dl class="grid grid-cols-2 gap-2 mt-5">${cell(tx`Puesto en la lista`, t.nat ? tx`N.º ${t.nat}` : tx`Novedad`, tx`De ${SUBGENRES.find(g => g.id === t.sub).label}`)}${cell(tx`País del artista`, esc(originText(t)) || tx`Sin confirmar`, tx`Según MusicBrainz`)}</dl><p class="mt-4 text-sm text-soft">${tx`La lista ordena por popularidad en Deezer en todo el mundo. No hay historial de puestos para estas canciones.`}</p>`;
   else if (!D) h = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">' + '<div class="sk rounded-xl h-24"></div>'.repeat(4) + '</div><div class="sk rounded-xl h-48 mt-6"></div>';
   else {
-    const n = D.now, out = "No disponible";
-    if (n) h += `<dl class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">${cell("Puesto actual", "N.º " + n.nat, songMove(n.delta))}${cell("Mejor puesto", n.peak ? "N.º " + n.peak : out, n.peak === n.nat ? "Lo tiene ahora" : "En el ranking diario")}${cell("En el Top 200", plural(n.days, "día", "días"), "En total")}${cell("Reproducciones", num(n.streams), "El " + fmtDay(D.day.fetched))}</dl>`;
-    else h += `<p class="bg-raise rounded-xl p-4 mt-5 text-sm text-soft">${!D.day ? "No se ha podido leer el ranking diario. Revisa la conexión." : `${D.id ? "No está" : "No se ha encontrado"} en el Top 200 diario de Spotify en ${C.name} del ${fmtDay(D.day.fetched)}.${last ? ` La última vez fue el ${fmtDay(last.t)}, en el n.º ${last.rank}.` : ""}`}</p>`;
-    const per = [D.wk && `<li>Semana ${weekSpan(D.week.fetched)}: <strong class="text-fg">n.º ${D.wk.nat}</strong></li>`, D.mo && `<li>${monthName(D.month.month.id).replace(/^./, x => x.toUpperCase())}, suma de ${plural(D.month.month.days, "día", "días")}: <strong class="text-fg">n.º ${D.mo.nat}</strong></li>`].filter(Boolean);
+    const n = D.now;
+    if (n) h += `<dl class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5">${cell(tx`Puesto actual`, tx`N.º ${n.nat}`, songMove(n.delta))}${n.peak ? cell(tx`Mejor puesto`, tx`N.º ${n.peak}`, n.peak === n.nat ? tx`Lo tiene ahora` : tx`En el ranking diario`) : ""}${n.days ? cell(tx`En el Top 200`, plural(n.days, tx`día`, tx`días`), tx`En total`) : ""}${n.streams ? cell(tx`Reproducciones`, num(n.streams), fmtDay(D.day.fetched)) : cell(tx`Reproducciones`, tx`No disponible`, tx`${svcName(cc)} no las publica`)}</dl>`;
+    else h += `<p class="bg-raise rounded-xl p-4 mt-5 text-sm text-soft">${!D.day ? tx`No se ha podido leer el ranking diario. Revisa la conexión.` : `${C.name}: ${tx`no aparece en el ${topName(cc)} diario de ${svcName(cc)} del ${fmtDay(D.day.fetched)}.`}${last ? " " + tx`La última vez fue el ${fmtDay(last.t)}, en el n.º ${last.rank}.` : ""}`}</p>`;
+    const per = [D.wk && `<li>${tx`Semana ${weekSpan(D.week.fetched)}`}: <strong class="text-fg">${tx`n.º ${D.wk.nat}`}</strong></li>`, D.mo && `<li>${cap(monthName(D.month.month.id))}, ${tx`suma de ${plural(D.month.month.days, tx`día`, tx`días`)}`}: <strong class="text-fg">${tx`n.º ${D.mo.nat}`}</strong></li>`].filter(Boolean);
     if (per.length) h += `<ul class="mt-4 text-sm text-soft grid gap-1">${per.join("")}</ul>`;
-    if (seen.length) h += `<h3 class="font-bold mt-6">Evolución en el Top 200</h3>
-      <p class="text-xs text-mute mt-1">Puesto de cada día. El historial empieza el ${fmtDay(D.hist[0].t)}${D.hist.length < 7 ? " y crece cada día" : ""}.</p>
+    if (seen.length) h += `<h3 class="font-bold mt-6">${tx`Evolución en el ${topName(cc)}`}</h3>
+      <p class="text-xs text-mute mt-1">${tx`Puesto de cada día. El historial empieza el ${fmtDay(D.hist[0].t)}.`}</p>
       ${D.hist.length > 1 ? '<div id="songChart" class="relative mt-3 h-48"></div>' : ""}
-      <details class="mt-3 text-sm" ${open ? "open" : ""}><summary class="cursor-pointer text-soft hover:text-fg w-max">Ver puestos por día</summary><table class="mt-2 w-full max-w-xs tabular-nums"><thead class="sr-only"><tr><th>Día</th><th>Puesto</th></tr></thead><tbody>${[...D.hist].reverse().map(p => `<tr class="border-b border-line"><td class="py-1.5 text-soft">${fmtDay(p.t)}</td><td class="py-1.5 text-right">${dayText(p)}</td></tr>`).join("")}</tbody></table></details>`;
+      <details class="mt-3 text-sm" ${open ? "open" : ""}><summary class="cursor-pointer text-soft hover:text-fg w-max">${tx`Ver puestos por día`}</summary><table class="mt-2 w-full max-w-xs tabular-nums"><thead class="sr-only"><tr><th>${tx`Día`}</th><th>${tx`Puesto`}</th></tr></thead><tbody>${[...D.hist].reverse().map(p => `<tr class="border-b border-line"><td class="py-1.5 text-soft">${fmtDay(p.t)}</td><td class="py-1.5 text-right">${dayText(p)}</td></tr>`).join("")}</tbody></table></details>`;
   }
   paintHTML(body, `<div data-id="${esc(t.id)}"><div class="flex gap-4 items-start">
       <div class="w-24 sm:w-32 shrink-0">${img(t, "w-full aspect-square rounded-xl", true)}</div>
       <div class="min-w-0 flex-1"><h2 id="sgTitle" class="font-extrabold text-xl sm:text-2xl leading-tight break-words">${esc(t.title)}</h2><p class="text-soft mt-1 break-words">${esc(t.artist)}</p>
         <p class="text-xs text-mute mt-1.5">${esc(about)}</p><p class="text-xs text-mute mt-0.5">${esc(kind)}</p></div>
-      <button data-close class="ico -mr-2 -mt-2" aria-label="Cerrar la ficha" title="Cerrar">${svg('<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>')}</button></div>
-    <div class="flex items-center gap-1 mt-4">${playBtn(t, "inline-grid place-items-center size-11 rounded-full bg-accent text-ink cursor-pointer shrink-0 mr-1")}${actions(t)}<span class="ml-auto text-sm text-mute text-right">${t.sub ? "Deezer" : "Spotify, " + C.name}</span></div>${h}</div>`);
+      <button data-close class="ico -mr-2 -mt-2" aria-label="${tx`Cerrar`}" title="${tx`Cerrar`}">${svg('<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>')}</button></div>
+    <div class="flex items-center gap-1 mt-4">${playBtn(t, "inline-grid place-items-center size-11 rounded-full bg-accent text-ink cursor-pointer shrink-0 mr-1")}${actions(t)}<span class="ml-auto text-sm text-mute text-right">${t.sub ? "Deezer" : svcName(cc) + ", " + C.name}</span></div>${h}</div>`);
   drawSong();
   if (f) body.querySelector(`[data-act="${f}"]`)?.focus({ preventScroll: true });
 }
 /* Línea de puestos, con el n.º 1 arriba. Los días fuera del Top 200 cortan la línea. */
 function drawSong() {
   const box = $("songChart"); if (!box || !box.clientWidth) return;
-  const pts = SG.data.hist, W = box.clientWidth, H = box.clientHeight, L = 34, R = 64, T = 14, B = 24, ranks = pts.filter(p => p.rank).map(p => p.rank);
-  let lo = Math.min(...ranks), hi = Math.max(...ranks); const pad = Math.max(2, Math.ceil((hi - lo) * .12), Math.ceil((8 - hi + lo) / 2)); lo = Math.max(1, lo - pad); hi = Math.min(200, Math.max(hi + pad, lo + 8));
+  const pts = SG.data.hist, W = box.clientWidth, H = box.clientHeight, L = 34, R = 72, T = 14, B = 24, ranks = pts.filter(p => p.rank).map(p => p.rank);
+  let lo = Math.min(...ranks), hi = Math.max(...ranks); const pad = Math.max(2, Math.ceil((hi - lo) * .12), Math.ceil((8 - hi + lo) / 2)); lo = Math.max(1, lo - pad); hi = Math.min(COUNTRIES[SG.cc].top || 200, Math.max(hi + pad, lo + 8));
   const x = i => L + i / (pts.length - 1) * (W - L - R), y = r => T + (r - lo) / (hi - lo) * (H - T - B), ticks = [lo, Math.round((lo + hi) / 2), hi];
   let d = "", pen = false, dots = "";
   pts.forEach((p, i) => { if (!p.rank) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(p.rank).toFixed(1)}`; const alone = !pen && !pts[i + 1]?.rank; pen = true; if (alone || pts.length <= 14) dots += `<circle cx="${x(i)}" cy="${y(p.rank)}" r="4" fill="var(--accent)" stroke="var(--color-panel)" stroke-width="2"/>`; });
-  const li = pts.findLastIndex(p => p.rank), end = pts[li], short = t => new Intl.DateTimeFormat("es", { day: "numeric", month: "short" }).format(t);
-  box.innerHTML = `<svg width="${W}" height="${H}" class="block" style="touch-action:pan-y" role="img" aria-label="Puesto por día, del ${fmtDay(pts[0].t)} al ${fmtDay(pts.at(-1).t)}. Mejor: ${Math.min(...ranks)}. Último: ${end.rank}." font-size="12">
+  const li = pts.findLastIndex(p => p.rank), end = pts[li], short = t => new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short" }).format(t);
+  box.innerHTML = `<svg width="${W}" height="${H}" class="block" style="touch-action:pan-y" role="img" aria-label="${tx`Puesto por día, del ${fmtDay(pts[0].t)} al ${fmtDay(pts.at(-1).t)}. Mejor: ${Math.min(...ranks)}. Último: ${end.rank}.`}" font-size="12">
     ${ticks.map(r => `<line x1="${L}" x2="${W - R}" y1="${y(r)}" y2="${y(r)}" stroke="var(--color-line)"/><text x="${L - 8}" y="${y(r) + 4}" text-anchor="end" fill="var(--color-mute)">${r}</text>`).join("")}
     <text x="${L}" y="${H - 4}" fill="var(--color-mute)">${short(pts[0].t)}</text><text x="${W - R}" y="${H - 4}" text-anchor="end" fill="var(--color-mute)">${short(pts.at(-1).t)}</text>
     <line id="sgLine" y1="${T}" y2="${H - B}" stroke="var(--color-mute)" visibility="hidden"/>
     <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}
     <circle id="sgDot" r="5" fill="var(--accent)" stroke="var(--color-panel)" stroke-width="2" ${dots && pts.length <= 14 ? 'visibility="hidden"' : ""} cx="${x(li)}" cy="${y(end.rank)}"/>
-    <text x="${x(li) + 10}" y="${y(end.rank) + 4}" font-size="13" font-weight="700" fill="var(--color-fg)">N.º ${end.rank}</text></svg>
+    <text x="${x(li) + 10}" y="${y(end.rank) + 4}" font-size="13" font-weight="700" fill="var(--color-fg)">${tx`N.º ${end.rank}`}</text></svg>
     <div id="sgTip" class="absolute top-0 pointer-events-none rounded-lg bg-ink border border-line px-2.5 py-1.5 text-xs whitespace-nowrap" hidden></div>`;
   const s = box.firstElementChild, tip = $("sgTip"), line = $("sgLine");
   const hide = () => { tip.hidden = true; line.setAttribute("visibility", "hidden"); };
@@ -1015,14 +1089,14 @@ async function play(t, queue) {
   P.track = t; P.state = "loading"; paint();
   const url = await findPreview(t);
   if (tk !== P.token) return;
-  if (!url) return fail(net.blocked ? "El navegador bloquea el audio de esta página. Revisa los bloqueadores de contenido." : `«${t.title}» no tiene vista previa disponible. Puedes buscarla en YouTube o Spotify.`);
+  if (!url) return fail(net.blocked ? tx`El navegador bloquea el audio de esta página. Revisa los bloqueadores de contenido.` : tx`«${t.title}» no tiene vista previa disponible. Puedes buscarla en YouTube o Spotify.`);
   if (!t.deezerId) t.preview = url;
   audio.src = url;
-  try { await audio.play(); } catch (e) { if (tk === P.token && e.name !== "AbortError") fail(e.name === "NotAllowedError" ? "El navegador ha bloqueado el audio. Pulsa reproducir de nuevo." : net.blocked ? "El navegador bloquea el audio de esta página. Revisa los bloqueadores de contenido." : `No se ha podido cargar la vista previa de «${t.title}».`); }
+  try { await audio.play(); } catch (e) { if (tk === P.token && e.name !== "AbortError") fail(e.name === "NotAllowedError" ? tx`El navegador ha bloqueado el audio. Pulsa reproducir de nuevo.` : net.blocked ? tx`El navegador bloquea el audio de esta página. Revisa los bloqueadores de contenido.` : tx`No se ha podido cargar la vista previa de «${t.title}».`); }
 }
 function fail(msg) { P.token++; audio.pause(); audio.removeAttribute("src"); P.track = null; P.state = "idle"; paint(); toast(msg); }
-function toggle() { if (P.state === "loading") return; if (audio.paused) audio.play().catch(() => fail("No se ha podido reanudar la vista previa.")); else audio.pause(); }
-function skip(d) { const i = P.queue.findIndex(t => P.track && libKey(t) === libKey(P.track)), n = P.queue[i + d]; if (n) play(n); else toast(d > 0 ? "Has llegado al final de la lista" : "Esta es la primera canción de la lista"); }
+function toggle() { if (P.state === "loading") return; if (audio.paused) audio.play().catch(() => fail(tx`No se ha podido reanudar la vista previa.`)); else audio.pause(); }
+function skip(d) { const i = P.queue.findIndex(t => P.track && libKey(t) === libKey(P.track)), n = P.queue[i + d]; if (n) play(n); else toast(d > 0 ? tx`Has llegado al final de la lista` : tx`Esta es la primera canción de la lista`); }
 audio.addEventListener("playing", () => { P.state = "playing"; paint(); });
 audio.addEventListener("pause", () => { if (P.state === "playing") { P.state = "paused"; paint(); } });
 audio.addEventListener("ended", () => { P.state = "paused"; audio.currentTime = 0; paint(); });
@@ -1035,15 +1109,15 @@ function paint() {
   const t = P.track; $("player").hidden = !t;
   if (t) {
     const pc = $("pCover"); if (pc.dataset.src !== (t.cover || "")) { pc.dataset.src = t.cover || ""; pc.dataset.retry = 0; if (t.cover) pc.src = t.cover; else pc.removeAttribute("src"); }
-    $("pTitle").textContent = t.title; $("pArtist").textContent = (P.state === "loading" ? "Cargando vista previa… " : "") + t.artist;
-    const on = P.state !== "paused"; $("pPlay").innerHTML = svg(on ? ICON.pause : ICON.play, "size-6"); $("pPlay").setAttribute("aria-label", on ? "Pausar" : "Reanudar");
+    $("pTitle").textContent = t.title; $("pArtist").textContent = (P.state === "loading" ? tx`Cargando vista previa…` + " " : "") + t.artist;
+    const on = P.state !== "paused"; $("pPlay").innerHTML = svg(on ? ICON.pause : ICON.play, "size-6"); $("pPlay").setAttribute("aria-label", on ? tx`Pausar` : tx`Reanudar`);
     if (P.state === "loading") { $("pBar").style.width = 0; $("pTime").textContent = ""; }
     if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, artwork: t.cover ? [{ src: t.cover }] : [] });
   }
-  document.title = t && P.state === "playing" ? `${t.title} · J-POP RADAR` : "J-POP RADAR";
+  document.title = t && P.state === "playing" ? `${t.title} · Music Radar` : "Music Radar";
   refreshRows();
 }
-function paintVol() { $("pVol").value = audio.muted ? 0 : audio.volume; $("pMute").innerHTML = svg(audio.muted || !audio.volume ? ICON.mute : ICON.vol); $("pMute").setAttribute("aria-label", audio.muted ? "Activar sonido" : "Silenciar"); }
+function paintVol() { $("pVol").value = audio.muted ? 0 : audio.volume; $("pMute").innerHTML = svg(audio.muted || !audio.volume ? ICON.mute : ICON.vol); $("pMute").setAttribute("aria-label", audio.muted ? tx`Activar sonido` : tx`Silenciar`); }
 
 /* ───────────── Eventos ───────────── */
 document.addEventListener("click", e => {
@@ -1057,6 +1131,7 @@ document.addEventListener("click", e => {
     if (d.view === "chart") { resetFilters(); S.sort = $("sort").value = "asc"; render(false); }
     S.view = d.view; saveRoute(); showView();
   }
+  else if (d.lang) return;
   else if (d.cc) { if (d.cc !== S.cc) { pickCountry(d.cc); saveRoute(); loadRadar(); } }
   else if (d.news) { if (d.news !== S.view) { S.view = d.news; saveRoute(); showView(); } }
   else if (d.act === "moreFound") { W.all = true; renderSearch(); }
@@ -1084,8 +1159,8 @@ addEventListener("hashchange", () => { readRoute(); showView(); });
 $("refresh").onclick = () => load(true);
 $("source").onchange = e => { S.src = e.target.value; store.set("src", S.src); S.chart = null; load(); };
 $("homeQ").oninput = e => { W.q = e.target.value; W.all = false; renderSearch(); };
-/* El logotipo vuelve al inicio desde cero, sin la búsqueda anterior. */
-$("marca").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; W.q = $("homeQ").value = ""; renderSearch(); });
+$("searchBtn").onclick = () => { if (S.view === "search") return $("homeQ").focus(); W.q = $("homeQ").value = ""; S.view = "search"; saveRoute(); showView(); };
+$("langs").onclick = e => { const l = e.target.closest("[data-lang]")?.dataset.lang; if (l && l !== lang) { store.set("lang", l); setLang(l); } };
 $("genreRel").onchange = e => { W.rel = e.target.value; W.more = false; renderGenre(); };
 $("month").onchange = e => { const all = S.chart.month.all; S.month = e.target.value === all[0] ? null : e.target.value; S.chart = null; load(); };
 $("q").oninput = e => { S.q = e.target.value; renderPodium(false); renderDiscover(); renderList(false); };
@@ -1102,7 +1177,7 @@ $("origins").onclick = e => { if (e.target === e.currentTarget || e.target.close
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden || S.busy || !isDaily(S.chart?.source) || (S.period === "month" && S.month)) return;
   const key = S.chart.source === "apple" ? "apple/" + S.cc : `${PERIODS[S.chart.period].dir}/${S.cc}`, chart = S.chart, f = await dataFile(key).catch(() => null);
-  if (f && chart === S.chart && Date.parse(f.dia ? f.dia + "T12:00:00" : f.updated) > chart.fetched) { await load(true); loadRadar(true); toast("Hay un ranking nuevo"); }
+  if (f && chart === S.chart && Date.parse(f.dia ? f.dia + "T12:00:00" : f.updated) > chart.fetched) { await load(true); loadRadar(true); toast(tx`Hay un ranking nuevo`); }
 });
 $("song").onclick = e => { if (e.target === e.currentTarget || e.target.closest("[data-close]")) $("song").close(); };
 $("song").onclose = () => { SG.t = null; SG.req++; };
@@ -1117,25 +1192,21 @@ document.addEventListener("error", e => {
   const n = +(i.dataset.retry || 0), next = altCovers(i.dataset.src)[n];
   if (next) { i.dataset.retry = n + 1; setTimeout(() => i.src = next, 400 * (n + 1)); return; }
   if (i.id === "pCover") { i.removeAttribute("src"); return; }
-  const x = document.createElement("div"); x.className = i.className + " grid place-items-center text-center text-mute text-xs"; x.textContent = "Sin portada"; i.replaceWith(x);
+  const x = document.createElement("div"); x.className = i.className + " grid place-items-center text-center text-mute text-xs"; x.textContent = tx`Sin portada`; i.replaceWith(x);
 }, true);
+addEventListener("load", () => [300, 1500].forEach(t => setTimeout(showCountry, t)));   // los estilos llegan después del primer pintado
 setInterval(() => { if (!document.hidden && S.chart) { renderStatus(); renderStats(); } }, MIN);
 
 /* ───────────── Inicio ───────────── */
 $("pPrev").innerHTML = svg(ICON.prev); $("pNext").innerHTML = svg(ICON.next); paintVol();
-$("about").innerHTML = `<h2 class="wide font-extrabold text-xl">Fuentes de datos y limitaciones</h2>
-  <div class="mt-4 grid gap-3 text-sm text-soft leading-relaxed">
-  <p><strong class="text-fg">Los dos rankings de cada país.</strong> «Top 50 general» son las 50 canciones más escuchadas en Spotify. La vista de artistas locales recorre el Top 200 del mismo país y deja hasta 50 canciones de artistas cuyo origen está confirmado. En Perú el total no siempre llega a 50. Los datos vienen de kworb.net, que publica con uno o dos días de retraso, y un proceso automático los recoge cada día.</p>
-  <p><strong class="text-fg">Semanal y mensual.</strong> El semanal es el Top 200 que Spotify publica cada semana, de viernes a jueves. Spotify no publica un ranking mensual, así que el mensual se calcula aquí sumando las reproducciones de cada día del mes natural. Los días en que una canción queda fuera del Top 200 no suman. Los días se guardan desde el 25 de diciembre de 2026 (desde el 26 en Indonesia y Filipinas), así que enero de 2027 es el primer mes que puede estar completo. Los meses cerrados quedan disponibles para consultarlos.</p>
-  <p><strong class="text-fg">Géneros en el inicio.</strong> Reúnen el Top 200 diario de los seis países. Una canción puede estar en varios géneros. El orden es el mejor puesto que tiene en cualquiera de los países, no su número total de reproducciones. Power Metal, Gothic Metal y Symphonic Metal casi no entran en el Top 200, así que su lista es otra: las canciones más populares en Deezer, en todo el mundo, de los artistas que la comunidad de MusicBrainz clasifica en cada subgénero, más sus lanzamientos del último año. Si la grabación es bastante anterior al disco, la fecha es de una reedición y no se muestra.</p>
-  <p><strong class="text-fg">Recién lanzadas.</strong> Son las canciones del Top 200 diario lanzadas en los últimos 90 días, según la fecha de Apple o Deezer. Si una canción ya estaba en las listas antes de esa fecha, la fecha es de una reedición o de un álbum posterior, así que no se muestra.</p>
-  <p><strong class="text-fg">Suben y entran.</strong> Usa el Top 200 completo. Las subidas son respecto al día anterior o, cuando hay historial suficiente, a siete días antes. El historial empieza el 25 de diciembre de 2026 y, en Indonesia, un día después.</p>
-  <p><strong class="text-fg">iTunes.</strong> Se consulta en directo para todos los países menos Corea del Sur, y ordena por ventas, no por reproducciones.</p>
-  <p><strong class="text-fg">Apple Music.</strong> Ordena por reproducciones y también se recoge cada día.</p>
-  <p><strong class="text-fg">Deezer.</strong> Está disponible en directo, pero en Japón, Corea del Sur, Perú, Indonesia y Filipinas tiene pocos oyentes y su lista apenas incluye música local.</p>
-  <p><strong class="text-fg">Origen de los artistas.</strong> Se busca por el identificador oficial del artista en MusicBrainz y, en las fuentes en directo, también en Wikidata. Unos pocos están confirmados a mano. Si no figura, queda sin confirmar y puedes corregirlo en «Origen de los artistas». En las colaboraciones cuenta el artista principal.</p>
-  <p><strong class="text-fg">Géneros.</strong> Son los que asignan Apple o Deezer. Pop incluye J-Pop y K-Pop. Muchas canciones de anime están catalogadas solo como J-Pop, así que el filtro de anime muestra las que lo indican en su género, título o álbum.</p>
-  <p><strong class="text-fg">Tendencias.</strong> iTunes, Apple Music y Deezer no publican la posición anterior. Las subidas y bajadas se calculan con los rankings guardados en este navegador hace 12 horas o más. Hasta entonces se muestra N/D.</p>
-  <p><strong class="text-fg">Vistas previas.</strong> Son fragmentos oficiales de hasta 30 segundos de iTunes o Deezer. Algunas canciones no los ofrecen.</p></div>
-  <button data-close class="btn mt-6">Cerrar</button>`;
-readRoute(); load(); showView();
+/* Cambia el idioma sin recargar: textos fijos primero y después todo lo que se pinta desde los datos. */
+function setLang(l) {
+  lang = l; staticTexts();
+  document.querySelectorAll("[data-lang]").forEach(b => { if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", b.dataset.lang === l); });
+  $("about").innerHTML = aboutText(); render(false); renderNew(); renderHome(); renderGenre(); renderSong(); paintVol(); if ($("origins").open) renderOrigins();
+  if (P.track) paint(); if (typeof Cuenta !== "undefined") Cuenta.idioma();
+}
+const aboutText = () => `<h2 class="wide font-extrabold text-xl">${tx`Fuentes de datos y limitaciones`}</h2>
+  <div class="mt-4 grid gap-3 text-sm text-soft leading-relaxed">${ABOUT[lang].map(([t, x]) => `<p><strong class="text-fg">${t}.</strong> ${x}</p>`).join("")}</div>
+  <button data-close class="btn mt-6">${tx`Cerrar`}</button>`;
+readRoute(); setLang(lang); load(); showView();

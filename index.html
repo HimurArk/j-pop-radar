@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0e0e11">
 <meta name="referrer" content="no-referrer">
-<title>J-POP RADAR</title>
+<title>Music Radar</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0e11'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ff5a47' stroke-width='2.5'/%3E%3Cpath d='M16 16 23 9' stroke='%23ff5a47' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23ff5a47'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="iconos/icono-192.png">
-<meta name="description" content="Qué música escucha la gente en Japón, Corea del Sur, Finlandia, Perú, Indonesia y Filipinas, con datos actualizados cada día.">
+<meta name="description" content="Las canciones más escuchadas por país y por género: Japón, Corea del Sur, Argentina, Brasil, China, Filipinas, Finlandia, Indonesia, México y Perú, con datos actualizados cada día.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
@@ -35,6 +35,8 @@
     .chip { @apply inline-flex items-center gap-1.5 rounded-full h-9 px-3.5 text-sm font-medium bg-raise text-soft cursor-pointer transition-colors hover:text-fg hover:bg-line whitespace-nowrap; }
     .chip[aria-pressed="true"] { @apply bg-accent text-ink font-semibold; }
     .chip small { @apply text-xs tabular-nums opacity-75; }
+    .lang { @apply rounded-full h-7 px-3 text-xs font-semibold text-mute cursor-pointer transition-colors hover:text-fg; }
+    .lang[aria-pressed="true"] { @apply bg-raise text-fg; }
     .field { @apply h-11 rounded-full bg-panel border border-line px-4 text-base sm:text-sm text-fg placeholder:text-mute; }
   }
 </style>
@@ -66,131 +68,146 @@
 </head>
 <body class="font-sans antialiased">
 
-<header class="mx-auto max-w-6xl px-4 sm:px-6 pt-5 sm:pt-7 flex flex-wrap items-center gap-x-3 gap-y-4">
-  <a id="marca" href="#inicio" aria-label="J-POP RADAR, ir al inicio" class="group flex items-center gap-3 mr-auto min-w-0 max-sm:flex-1 rounded-xl">
+<div class="mx-auto max-w-6xl px-4 sm:px-6 pt-3 flex justify-end">
+  <div id="langs" class="flex rounded-full bg-panel p-0.5" role="group" aria-label="Idioma" data-ta>
+    <button data-lang="es" lang="es" class="lang">Español</button><button data-lang="en" lang="en" class="lang">English</button><button data-lang="pt" lang="pt" class="lang">Português</button>
+  </div>
+</div>
+<header class="mx-auto max-w-6xl px-4 sm:px-6 pt-3 flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-4">
+  <a id="marca" href="#inicio" aria-label="Music Radar, ir al inicio" class="group flex items-center gap-3 mr-auto min-w-0 max-sm:flex-1 rounded-xl">
     <svg id="radar" viewBox="0 0 32 32" class="size-11 shrink-0 text-accent transition-transform duration-300 group-hover:scale-105 group-active:scale-95" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="7.5" opacity=".45"/>
       <g class="sweep"><path d="M16 16 25.900 6.100" stroke-width="2.500" stroke-linecap="round"/></g><circle cx="16" cy="16" r="2.200" fill="currentColor" stroke="none"/>
     </svg>
     <div class="min-w-0">
-      <h1 class="wide font-black text-2xl sm:text-3xl leading-none transition-colors group-hover:text-accent">J-POP RADAR</h1>
-      <p class="text-sm text-soft mt-1.5" lang="en">Discover what the world is listening to</p>
+      <h1 class="wide font-black text-[1.3rem] sm:text-3xl leading-none whitespace-nowrap transition-colors group-hover:text-accent">Music Radar</h1>
+      <p class="text-sm text-soft mt-1.5" data-t>Descubre lo que escucha el mundo</p>
     </div>
   </a>
-  <nav class="flex sm:gap-1 rounded-full bg-panel p-1 order-3 xl:order-none w-full xl:w-auto" aria-label="Secciones">
-    <button data-view="chart" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer whitespace-nowrap"><span class="inline-flex items-center gap-1.5">Ranking<span id="navCountry" class="inline-flex items-center"></span></span></button>
-    <button data-view="new" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer">Novedades</button>
-    <button data-view="library" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer whitespace-nowrap"><span class="sm:hidden">Biblioteca</span><span class="max-sm:hidden">Mi biblioteca</span> <span id="libCount" class="max-[399px]:hidden tabular-nums opacity-75"></span></button>
+  <nav class="flex sm:gap-1 rounded-full bg-panel p-1 order-3 xl:order-none w-full xl:w-auto" aria-label="Secciones" data-ta>
+    <button data-view="chart" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer whitespace-nowrap"><span class="inline-flex items-center gap-1.5"><span data-t>Ranking</span><span id="navCountry" class="inline-flex items-center"></span></span></button>
+    <button data-view="new" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer" data-t>Novedades</button>
+    <button data-view="library" class="flex-1 rounded-full h-10 px-1.5 sm:px-4 lg:px-5 text-[13px] sm:text-sm font-semibold cursor-pointer whitespace-nowrap"><span class="sm:hidden" data-t>Biblioteca</span><span class="max-sm:hidden" data-t>Mi biblioteca</span> <span id="libCount" class="max-[399px]:hidden tabular-nums opacity-75"></span></button>
   </nav>
-  <button id="cuenta" class="inline-flex items-center justify-center gap-2 h-12 rounded-full border-2 border-accent text-accent hover:bg-accent hover:text-ink text-sm font-semibold cursor-pointer transition-colors shrink-0 px-3 sm:px-5" aria-haspopup="dialog" hidden></button>
+  <button id="searchBtn" class="inline-grid place-items-center size-11 sm:size-12 rounded-full bg-panel text-fg hover:bg-raise aria-[current=page]:bg-accent aria-[current=page]:text-ink cursor-pointer transition-colors shrink-0" aria-label="Buscar una canción o un artista" title="Buscar una canción o un artista" data-ta><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg></button>
+  <button id="cuenta" class="inline-flex items-center justify-center gap-2 h-11 sm:h-12 rounded-full border-2 border-accent text-accent hover:bg-accent hover:text-ink text-sm font-semibold cursor-pointer transition-colors shrink-0 px-3 sm:px-5" aria-haspopup="dialog" hidden></button>
 </header>
 
 <main class="mx-auto max-w-6xl px-4 sm:px-6">
   <section id="viewHome" hidden>
-    <div class="mt-8 sm:mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-      <h2 class="wide font-black text-3xl sm:text-4xl leading-tight">¿Por dónde empezamos?</h2>
-      <div id="homeResume"></div>
-    </div>
-    <div class="relative mt-6">
+    <div id="homeDoors" class="mt-8 sm:mt-12 grid gap-3 sm:gap-4 sm:grid-cols-2"></div>
+  </section>
+
+  <section id="viewCountries" hidden>
+    <a href="#inicio" class="inline-block mt-6 text-sm text-soft hover:text-fg underline underline-offset-4" data-t>Volver al inicio</a>
+    <h2 class="wide font-black text-2xl sm:text-4xl leading-tight mt-3" data-t>Top Canciones por País</h2>
+    <p id="homeDay" class="mt-2 text-sm text-soft max-w-prose"></p>
+    <div id="homeCountries" class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"></div>
+  </section>
+
+  <section id="viewGenres" hidden>
+    <a href="#inicio" class="inline-block mt-6 text-sm text-soft hover:text-fg underline underline-offset-4" data-t>Volver al inicio</a>
+    <h2 class="wide font-black text-2xl sm:text-4xl leading-tight mt-3" data-t>Top Canciones por Género</h2>
+    <p id="homeGenreNote" class="mt-2 text-sm text-soft max-w-prose"></p>
+    <div id="homeGenres" class="mt-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3"></div>
+  </section>
+
+  <section id="viewSearch" hidden>
+    <h2 class="wide font-black text-2xl sm:text-4xl leading-tight mt-8" data-t>Buscar</h2>
+    <div class="relative mt-5">
       <svg viewBox="0 0 24 24" class="size-5 absolute left-5 top-1/2 -translate-y-1/2 text-mute pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg>
-      <input id="homeQ" type="search" class="field w-full h-14! pl-13! text-base!" placeholder="Busca una canción o un artista" aria-label="Buscar una canción o un artista en todos los países" autocomplete="off" enterkeyhint="search">
+      <input id="homeQ" type="search" class="field w-full h-14! pl-13! text-base!" placeholder="Busca una canción o un artista" aria-label="Buscar una canción o un artista" autocomplete="off" enterkeyhint="search" data-ta>
     </div>
+    <p id="searchHint" class="mt-5 text-sm text-soft max-w-prose" data-t>Busca en los rankings de hoy de todos los países y en las listas de metal.</p>
     <div id="homeResults" hidden>
       <p id="homeFound" class="mt-5 text-sm text-soft max-w-prose" aria-live="polite"></p>
       <div id="homeList" class="mt-3"></div>
     </div>
-    <div id="homeBrowse">
-    <h3 class="wide font-extrabold text-xl sm:text-2xl mt-8">Explorar por país</h3>
-    <p id="homeDay" class="mt-1.5 text-sm text-soft">Cada país, con su número 1 en Spotify.</p>
-    <div id="homeCountries" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
-    <h3 class="wide font-extrabold text-xl sm:text-2xl mt-10">Explorar por género</h3>
-    <p id="homeGenreNote" class="mt-1.5 text-sm text-soft max-w-prose">Las canciones de los seis países, juntas.</p>
-    <div id="homeGenres" class="mt-4 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3"></div>
-    </div>
   </section>
 
   <section id="viewGenre" hidden>
-    <h2 id="genreTitle" class="wide font-extrabold text-2xl sm:text-3xl mt-8"></h2>
+    <a href="#generos" class="inline-block mt-6 text-sm text-soft hover:text-fg underline underline-offset-4" data-t>Todos los géneros</a>
+    <h2 id="genreTitle" class="wide font-extrabold text-2xl sm:text-3xl mt-3"></h2>
     <p id="genreNote" class="mt-2 text-sm text-soft max-w-prose"></p>
-    <div id="genreTabs" class="scroller sm:flex-wrap flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Elegir otro género"></div>
-    <div id="genreCountries" class="scroller sm:flex-wrap flex gap-2 mt-2 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar por país"></div>
+    <div id="genreTabs" class="scroller sm:flex-wrap flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Elegir otro género" data-ta></div>
+    <div id="genreCountries" class="scroller sm:flex-wrap flex gap-2 mt-2 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar por país" data-ta></div>
     <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-      <div id="genreSort" class="flex gap-1 rounded-full bg-panel p-1" role="group" aria-label="Orden de las canciones"></div>
-      <label id="relBox" class="text-sm text-soft flex items-center gap-2 min-w-0 max-w-full" hidden>Lanzamiento
+      <div id="genreSort" class="flex gap-1 rounded-full bg-panel p-1" role="group" aria-label="Orden de las canciones" data-ta></div>
+      <label id="relBox" class="text-sm text-soft flex items-center gap-2 min-w-0 max-w-full" hidden><span data-t>Lanzamiento</span>
         <select id="genreRel" class="field h-10! pr-8 min-w-0"></select></label>
     </div>
     <p id="relNote" class="mt-3 text-sm text-mute empty:hidden" aria-live="polite"></p>
     <div id="genreBody" class="mt-4"></div>
   </section>
 
-  <div id="countries" class="mt-6 grid grid-cols-2 md:grid-cols-5 gap-2 sm:gap-3 max-md:[&>:last-child:nth-child(odd)]:col-span-2" role="group" aria-label="Elige un país"></div>
+  <div id="countries" class="scroller mt-6 flex gap-2 max-md:-mx-4 max-md:px-4 sm:max-md:-mx-6 sm:max-md:px-6 py-1 md:grid md:grid-cols-5" role="group" aria-label="Elige un país" data-ta></div>
   <section id="viewChart">
-    <div id="periods" class="mt-6 flex gap-6 sm:gap-8 border-b border-line" role="group" aria-label="Periodo del ranking"></div>
+    <div id="periods" class="mt-6 flex gap-6 sm:gap-8 border-b border-line" role="group" aria-label="Periodo del ranking" data-ta></div>
     <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
       <div id="status" class="mr-auto text-sm text-soft min-w-0 basis-60 grow" role="status" aria-live="polite"></div>
-      <label id="monthBox" class="text-sm text-soft flex items-center gap-2" hidden>Mes
+      <label id="monthBox" class="text-sm text-soft flex items-center gap-2" hidden><span data-t>Mes</span>
         <select id="month" class="field h-10! pr-8"></select></label>
-      <label id="sourceBox" class="text-sm text-soft flex items-center gap-2">Fuente
+      <label id="sourceBox" class="text-sm text-soft flex items-center gap-2"><span data-t>Fuente</span>
         <select id="source" class="field h-10! pr-8"></select></label>
-      <button id="refresh" class="btn">Actualizar</button>
+      <button id="refresh" class="btn" data-t>Actualizar</button>
     </div>
 
     <dl id="stats" class="mt-4 grid grid-cols-2 lg:grid-cols-4 rounded-2xl bg-panel overflow-hidden"></dl>
-    <div id="views" class="mt-6 flex gap-1 rounded-full bg-panel p-1 sm:w-max" role="group" aria-label="Qué ranking ver" hidden></div>
+    <div id="views" class="mt-6 flex gap-1 rounded-full bg-panel p-1 sm:w-max" role="group" aria-label="Qué ranking ver" hidden data-ta></div>
     <div id="podium" class="mt-6"></div>
 
     <section class="mt-8" aria-labelledby="discoverTitle">
-      <h2 id="discoverTitle" class="wide font-extrabold text-xl sm:text-2xl">Descubrir sonidos locales</h2>
+      <h2 id="discoverTitle" class="wide font-extrabold text-xl sm:text-2xl" data-t>Descubrir sonidos locales</h2>
       <div id="localShare" class="mt-3"></div>
       <div id="picks"></div>
-      <div id="originChips" class="scroller sm:flex-wrap flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar por origen del artista"></div>
-      <div id="genreChips" class="scroller sm:flex-wrap flex gap-2 mt-2 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar por género"></div>
+      <div id="originChips" class="scroller sm:flex-wrap flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar por origen del artista" data-ta></div>
+      <div id="genreChips" class="scroller sm:flex-wrap flex gap-2 mt-2 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar por género" data-ta></div>
     </section>
 
     <div class="mt-6 grid grid-cols-2 sm:grid-cols-[1fr_auto_auto] gap-2">
-      <input id="q" type="search" class="field w-full col-span-2 sm:col-span-1" placeholder="Buscar en este ranking" aria-label="Buscar en este ranking" autocomplete="off">
-      <select id="scope" class="field min-w-0 max-sm:px-3! max-sm:text-sm!" aria-label="Dónde buscar">
-        <option value="all">Canción o artista</option><option value="title">Solo canción</option><option value="artist">Solo artista</option></select>
-      <select id="sort" class="field min-w-0 max-sm:px-3! max-sm:text-sm!" aria-label="Orden">
-        <option value="asc">Posición: 1 a 50</option><option value="desc">Posición: 50 a 1</option></select>
+      <input id="q" type="search" class="field w-full col-span-2 sm:col-span-1" placeholder="Buscar en este ranking" aria-label="Buscar en este ranking" autocomplete="off" data-ta>
+      <select id="scope" class="field min-w-0 max-sm:px-3! max-sm:text-sm!" aria-label="Dónde buscar" data-ta>
+        <option value="all" data-t>Canción o artista</option><option value="title" data-t>Solo canción</option><option value="artist" data-t>Solo artista</option></select>
+      <select id="sort" class="field min-w-0 max-sm:px-3! max-sm:text-sm!" aria-label="Orden" data-ta>
+        <option value="asc" data-t>Posición: 1 a 50</option><option value="desc" data-t>Posición: 50 a 1</option></select>
     </div>
     <p id="resultNote" class="mt-3 text-sm text-mute" aria-live="polite"></p>
     <ol id="list" class="mt-2 grid gap-1.5"></ol>
   </section>
 
   <div id="newsHead" hidden>
-    <h2 class="wide font-extrabold text-2xl sm:text-3xl mt-8">Novedades en <span id="newsCountry"></span></h2>
-    <div id="newsTabs" class="mt-4 flex gap-6 sm:gap-8 border-b border-line" role="group" aria-label="Qué novedades ver"></div>
+    <h2 class="wide font-extrabold text-2xl sm:text-3xl mt-8"><span id="newsCountry"></span></h2>
+    <div id="newsTabs" class="mt-4 flex gap-6 sm:gap-8 border-b border-line" role="group" aria-label="Qué novedades ver" data-ta></div>
   </div>
   <section id="viewNew" hidden>
     <p id="newNote" class="mt-5 text-sm text-soft max-w-prose"></p>
-    <div id="newChips" class="scroller flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar las novedades"></div>
+    <div id="newChips" class="scroller flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar las novedades" data-ta></div>
     <div id="newBody" class="mt-2"></div>
   </section>
 
   <section id="viewRadar" hidden>
     <p id="radarNote" class="mt-5 text-sm text-soft max-w-prose"></p>
-    <div id="radarChips" class="scroller flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar el radar"></div>
+    <div id="radarChips" class="scroller flex gap-2 mt-5 -mx-4 px-4 sm:mx-0 sm:px-0 py-1" role="group" aria-label="Filtrar el radar" data-ta></div>
     <div id="radarBody" class="mt-2"></div>
   </section>
 
   <section id="viewLibrary" hidden>
-    <h2 class="wide font-extrabold text-2xl sm:text-3xl mt-9">Mi biblioteca</h2>
+    <h2 class="wide font-extrabold text-2xl sm:text-3xl mt-9" data-t>Mi biblioteca</h2>
     <p id="libNote" class="mt-2 text-sm text-soft"></p>
-    <input id="libQ" type="search" class="field w-full mt-5" placeholder="Buscar en tu biblioteca" aria-label="Buscar en tu biblioteca" autocomplete="off">
+    <input id="libQ" type="search" class="field w-full mt-5" placeholder="Buscar en tu biblioteca" aria-label="Buscar en tu biblioteca" autocomplete="off" data-ta>
     <ul id="libList" class="mt-4 grid gap-1.5"></ul>
   </section>
 
   <footer class="mt-12 border-t border-line pt-5 text-sm text-mute">
-    <button id="originsBtn" class="underline underline-offset-4 cursor-pointer hover:text-fg mr-5 mb-2">Origen de los artistas</button>
-    <button data-cuenta="privacidad" class="underline underline-offset-4 cursor-pointer hover:text-fg mr-5 mb-2">Privacidad</button>
-    <button id="aboutBtn" class="underline underline-offset-4 cursor-pointer hover:text-fg">Fuentes de datos y limitaciones</button>
+    <button id="originsBtn" class="underline underline-offset-4 cursor-pointer hover:text-fg mr-5 mb-2" data-t>Origen de los artistas</button>
+    <button data-cuenta="privacidad" class="underline underline-offset-4 cursor-pointer hover:text-fg mr-5 mb-2" data-t>Privacidad</button>
+    <button id="aboutBtn" class="underline underline-offset-4 cursor-pointer hover:text-fg" data-t>Fuentes de datos y limitaciones</button>
   </footer>
 </main>
 
 <div id="toast" class="fixed z-50 left-1/2 -translate-x-1/2 bottom-28 max-w-[calc(100vw-2rem)] w-max rounded-xl bg-fg text-ink text-sm font-medium px-4 py-3 transition-opacity duration-300 opacity-0 pointer-events-none" role="status" aria-live="polite"></div>
 
-<section id="player" class="fixed z-40 inset-x-0 bottom-0 bg-panel border-t border-line pb-[env(safe-area-inset-bottom)]" aria-label="Reproductor" hidden>
+<section id="player" class="fixed z-40 inset-x-0 bottom-0 bg-panel border-t border-line pb-[env(safe-area-inset-bottom)]" aria-label="Reproductor" hidden data-ta>
   <div class="h-1 bg-line"><div id="pBar" class="h-full bg-accent w-0"></div></div>
   <div class="mx-auto max-w-6xl px-3 sm:px-6 py-2.5 flex items-center gap-3">
     <img id="pCover" class="cover size-13 rounded-md shrink-0" alt="">
@@ -199,65 +216,66 @@
       <p id="pArtist" class="text-sm text-soft truncate"></p>
     </div>
     <span id="pTime" class="hidden sm:block text-sm text-mute tabular-nums"></span>
-    <button id="pPrev" class="ico max-sm:hidden!" aria-label="Anterior"></button>
-    <button id="pPlay" class="inline-grid place-items-center size-12 shrink-0 rounded-full bg-accent text-ink cursor-pointer" aria-label="Pausar"></button>
-    <button id="pNext" class="ico max-[359px]:hidden!" aria-label="Siguiente"></button>
-    <button id="pMute" class="ico max-sm:hidden!" aria-label="Silenciar"></button>
-    <input id="pVol" type="range" min="0" max="1" step="0.01" class="w-16 sm:w-28" aria-label="Volumen">
+    <button id="pPrev" class="ico max-sm:hidden!" aria-label="Anterior" data-ta></button>
+    <button id="pPlay" class="inline-grid place-items-center size-12 shrink-0 rounded-full bg-accent text-ink cursor-pointer" aria-label="Pausar" data-ta></button>
+    <button id="pNext" class="ico max-[359px]:hidden!" aria-label="Siguiente" data-ta></button>
+    <button id="pMute" class="ico max-sm:hidden!" aria-label="Silenciar" data-ta></button>
+    <input id="pVol" type="range" min="0" max="1" step="0.01" class="w-16 sm:w-28" aria-label="Volumen" data-ta>
   </div>
 </section>
 
 <dialog id="origins" class="m-auto w-[min(40rem,calc(100vw-2rem))] max-h-[85vh] rounded-2xl bg-panel text-fg p-5 sm:p-8" aria-labelledby="orTitle">
-  <h2 id="orTitle" class="wide font-extrabold text-xl">Origen de los artistas</h2>
-  <p class="text-sm text-soft mt-3">Si un país está mal o falta, cámbialo aquí. El cambio se aplica al momento y se guarda en este navegador.</p>
-  <input id="orQ" type="search" class="field w-full mt-4 bg-ink!" placeholder="Buscar artista" aria-label="Buscar artista" autocomplete="off">
+  <h2 id="orTitle" class="wide font-extrabold text-xl" data-t>Origen de los artistas</h2>
+  <p class="text-sm text-soft mt-3" data-t>Si un país está mal o falta, cámbialo aquí. El cambio se aplica al momento y se guarda en este navegador.</p>
+  <input id="orQ" type="search" class="field w-full mt-4 bg-ink!" placeholder="Buscar artista" aria-label="Buscar artista" autocomplete="off" data-ta>
   <p id="orNote" class="text-sm text-mute mt-3" aria-live="polite"></p>
   <ul id="orList" class="mt-2 grid gap-1.5"></ul>
   <div id="orSave" class="mt-5 border-t border-line pt-4 text-sm text-soft" hidden>
-    <p>Para que valgan en todos tus dispositivos, pásalas al archivo de la app: copia el texto, abre el archivo, sustituye todo su contenido y pulsa «Commit changes».</p>
-    <div class="flex flex-wrap gap-2 mt-3"><button id="orCopy" class="btn">Copiar texto</button><a id="orLink" class="btn" target="_blank" rel="noopener noreferrer">Abrir el archivo en GitHub</a></div>
+    <p data-t>Para que valgan en todos tus dispositivos, pásalas al archivo de la app: copia el texto, abre el archivo, sustituye todo su contenido y pulsa «Commit changes».</p>
+    <div class="flex flex-wrap gap-2 mt-3"><button id="orCopy" class="btn" data-t>Copiar texto</button><a id="orLink" class="btn" target="_blank" rel="noopener noreferrer" data-t>Abrir el archivo en GitHub</a></div>
   </div>
-  <button data-close class="btn mt-5">Cerrar</button>
+  <button data-close class="btn mt-5" data-t>Cerrar</button>
 </dialog>
 <dialog id="cuDialogo" class="m-auto w-[min(26rem,calc(100vw-2rem))] max-h-[90vh] rounded-2xl bg-panel text-fg p-6 sm:p-8" aria-labelledby="cuTitulo">
   <form id="cuForm" class="grid gap-4">
     <h2 id="cuTitulo" class="wide font-extrabold text-xl"></h2>
-    <div id="cuTabs" class="flex gap-1 rounded-full bg-ink p-1" role="group" aria-label="Entrar o crear una cuenta">
-      <button type="button" data-cuenta="crear" class="flex-1 rounded-full h-10 px-3 text-sm font-semibold cursor-pointer">Crear cuenta</button>
-      <button type="button" data-cuenta="entrar" class="flex-1 rounded-full h-10 px-3 text-sm font-semibold cursor-pointer">Ya tengo cuenta</button></div>
+    <div id="cuTabs" class="flex gap-1 rounded-full bg-ink p-1" role="group" aria-label="Entrar o crear una cuenta" data-ta>
+      <button type="button" data-cuenta="crear" class="flex-1 rounded-full h-10 px-3 text-sm font-semibold cursor-pointer" data-t>Crear cuenta</button>
+      <button type="button" data-cuenta="entrar" class="flex-1 rounded-full h-10 px-3 text-sm font-semibold cursor-pointer" data-t>Ya tengo cuenta</button></div>
     <p id="cuNota" class="text-sm text-soft empty:hidden"></p>
-    <label class="grid gap-1.5 text-sm text-soft">Correo electrónico<input id="cuEmail" type="email" required autocomplete="username" class="field w-full bg-ink!"></label>
-    <label id="cuPassCaja" class="grid gap-1.5 text-sm text-soft">Contraseña<input id="cuPass" type="password" class="field w-full bg-ink!"><span id="cuPassAyuda" class="text-xs text-mute">Al menos 8 caracteres.</span></label>
-    <p id="cuPrivacidad" class="text-xs text-mute">Guardamos tu correo y las canciones de tu biblioteca. <button type="button" data-cuenta="privacidad" class="underline underline-offset-4 cursor-pointer text-soft">Aviso de privacidad</button></p>
+    <label class="grid gap-1.5 text-sm text-soft"><span data-t>Correo electrónico</span><input id="cuEmail" type="email" required autocomplete="username" class="field w-full bg-ink!"></label>
+    <label id="cuPassCaja" class="grid gap-1.5 text-sm text-soft"><span data-t>Contraseña</span><input id="cuPass" type="password" class="field w-full bg-ink!"><span id="cuPassAyuda" class="text-xs text-mute" data-t>Al menos 8 caracteres.</span></label>
+    <p id="cuPrivacidad" class="text-xs text-mute"><span data-t>Guardamos tu correo y las canciones de tu biblioteca.</span> <button type="button" data-cuenta="privacidad" class="underline underline-offset-4 cursor-pointer text-soft" data-t>Aviso de privacidad</button></p>
     <p id="cuError" class="text-sm text-amber-300 empty:hidden" role="alert"></p>
-    <div class="flex flex-wrap gap-2"><button id="cuEnviar" class="btn bg-fg! text-ink!"></button><button type="button" data-close class="btn">Cancelar</button></div>
+    <div class="flex flex-wrap gap-2"><button id="cuEnviar" class="btn bg-fg! text-ink!"></button><button type="button" data-close class="btn" data-t>Cancelar</button></div>
     <div id="cuOtros" class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-soft empty:hidden"></div>
   </form>
 </dialog>
 <dialog id="cuPanel" class="m-auto w-[min(26rem,calc(100vw-2rem))] max-h-[90vh] rounded-2xl bg-panel text-fg p-6 sm:p-8" aria-labelledby="cuPanelTitulo">
   <div class="flex items-center justify-between gap-4">
-    <h2 id="cuPanelTitulo" class="wide font-extrabold text-xl">Tu cuenta</h2>
-    <button data-close class="ico -mr-2 -mt-2 sm:-mr-3 sm:-mt-3" aria-label="Cerrar esta ventana" title="Cerrar"><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 id="cuPanelTitulo" class="wide font-extrabold text-xl" data-t>Tu cuenta</h2>
+    <button data-close class="ico -mr-2 -mt-2 sm:-mr-3 sm:-mt-3" aria-label="Cerrar esta ventana" title="Cerrar" data-ta><svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div id="cuPanelDatos" class="mt-4 grid gap-2"></div>
-  <button class="btn mt-6" data-cuenta="salir">Cerrar sesión</button>
-  <button class="block mt-6 text-sm text-mute underline underline-offset-4 cursor-pointer hover:text-fg" data-cuenta="borrar">Borrar la cuenta</button>
+  <button class="btn mt-6" data-cuenta="salir" data-t>Cerrar sesión</button>
+  <button class="block mt-6 text-sm text-mute underline underline-offset-4 cursor-pointer hover:text-fg" data-cuenta="borrar" data-t>Borrar la cuenta</button>
 </dialog>
 <dialog id="privacidad" class="m-auto w-[min(38rem,calc(100vw-2rem))] max-h-[85vh] rounded-2xl bg-panel text-fg p-6 sm:p-8" aria-labelledby="prTitulo">
-  <h2 id="prTitulo" class="wide font-extrabold text-xl">Aviso de privacidad</h2>
+  <h2 id="prTitulo" class="wide font-extrabold text-xl" data-t>Aviso de privacidad</h2>
   <div class="mt-4 grid gap-3 text-sm text-soft leading-relaxed">
-    <p><strong class="text-fg">Sin cuenta.</strong> Tu biblioteca y tus ajustes se guardan solo en tu navegador.</p>
-    <p><strong class="text-fg">Con cuenta.</strong> Se guardan tu correo, tu biblioteca y los datos técnicos de acceso que registra el servicio, como las fechas de alta y de entrada. La contraseña la gestiona Firebase y quien mantiene la app no puede verla.</p>
-    <p><strong class="text-fg">Para qué.</strong> Solo para que puedas entrar y ver tu biblioteca en otros dispositivos. No se usan para publicidad ni se venden.</p>
-    <p><strong class="text-fg">Dónde.</strong> En Firebase, un servicio de Google. Quien mantiene la app puede ver los correos y las bibliotecas desde su panel de administración.</p>
-    <p><strong class="text-fg">Borrarlos.</strong> Pulsa «Cuenta» y después «Borrar la cuenta». Se eliminan la cuenta y la biblioteca en la nube.</p>
-    <p><strong class="text-fg">Otros servicios.</strong> Las portadas, el audio y las consultas en directo se piden a Apple, Deezer, Wikidata y MusicBrainz, que reciben tu dirección IP como cualquier web que visitas.</p></div>
-  <button data-close class="btn mt-6">Cerrar</button>
+    <p><strong class="text-fg" data-t>Sin cuenta.</strong> <span data-t>Tu biblioteca y tus ajustes se guardan solo en tu navegador.</span></p>
+    <p><strong class="text-fg" data-t>Con cuenta.</strong> <span data-t>Se guardan tu correo, tu biblioteca y los datos técnicos de acceso que registra el servicio, como las fechas de alta y de entrada. La contraseña la gestiona Firebase y quien mantiene la app no puede verla.</span></p>
+    <p><strong class="text-fg" data-t>Para qué.</strong> <span data-t>Solo para que puedas entrar y ver tu biblioteca en otros dispositivos. No se usan para publicidad ni se venden.</span></p>
+    <p><strong class="text-fg" data-t>Dónde.</strong> <span data-t>En Firebase, un servicio de Google. Quien mantiene la app puede ver los correos y las bibliotecas desde su panel de administración.</span></p>
+    <p><strong class="text-fg" data-t>Borrarlos.</strong> <span data-t>Pulsa «Cuenta» y después «Borrar la cuenta». Se eliminan la cuenta y la biblioteca en la nube.</span></p>
+    <p><strong class="text-fg" data-t>Otros servicios.</strong> <span data-t>Las portadas, el audio y las consultas en directo se piden a Apple, Deezer, Wikidata y MusicBrainz, que reciben tu dirección IP como cualquier web que visitas.</span></p></div>
+  <button data-close class="btn mt-6" data-t>Cerrar</button>
 </dialog>
 <dialog id="song" class="m-auto w-[min(40rem,calc(100vw-1.5rem))] max-h-[88vh] rounded-2xl bg-panel text-fg p-0" aria-labelledby="sgTitle"><div id="songBody" class="p-5 sm:p-8"></div></dialog>
 <dialog id="about" class="m-auto w-[min(42rem,calc(100vw-2rem))] max-h-[85vh] rounded-2xl bg-panel text-fg p-6 sm:p-8"></dialog>
 
 
+<script src="idiomas.js"></script>
 <script src="app.js"></script>
 <script src="cuenta.js"></script>
 </body>

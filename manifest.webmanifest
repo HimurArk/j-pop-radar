@@ -1,7 +1,7 @@
 {
-  "name": "J-POP RADAR",
-  "short_name": "J-POP RADAR",
-  "description": "Qué música escucha la gente en Japón, Corea del Sur, Finlandia, Perú, Indonesia y Filipinas.",
+  "name": "Music Radar",
+  "short_name": "Music Radar",
+  "description": "Las canciones más escuchadas por país y por género.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Actualiza los datos de J-POP RADAR. Solo usa la biblioteca estándar de Python.
+"""Actualiza los datos de Music Radar. Solo usa la biblioteca estándar de Python.
 
 Cada ejecución:
   1. lee el Top 200 diario de Spotify de cada país en kworb.net;
   2. busca portada, álbum, género y audio de las canciones nuevas en iTunes y Deezer;
   3. busca el país de los artistas nuevos en MusicBrainz, por su identificador exacto de Spotify;
   4. guarda el ranking del día y el de la semana, el historial y la copia de Apple Music;
-  5. pide a Deezer las canciones más populares de los subgéneros de metal;
-  6. anota las reproducciones del día y suma las de cada mes natural.
+  5. guarda el ranking de Apple Music en China, donde no hay Spotify;
+  6. pide a Deezer las canciones más populares de los subgéneros de metal;
+  7. anota las reproducciones del día y suma las de cada mes natural.
 
 Si una fuente falla, se conserva lo último que se guardó. Nunca se rellenan datos inventados.
 """
@@ -26,12 +27,13 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-PAISES = ["jp", "kr", "fi", "pe", "id", "ph"]
+PAISES = ["jp", "kr", "fi", "pe", "id", "ph", "br", "ar", "mx"]
+PAISES_APPLE = ["cn"]     # Spotify no funciona allí: su ranking es el Top 100 de Apple Music
 DATOS = Path(__file__).resolve().parent.parent / "datos"
 DIAS_HISTORIAL = 60
 DIAS_TOLERADOS = 2  # días que pueden faltar en un mes para comparar con él
 DIAS_MARGEN = 2     # diferencia admitida entre el lanzamiento y la primera aparición en una lista
-SUBGENEROS = {"power-metal": "power metal", "gothic-metal": "gothic metal", "symphonic-metal": "symphonic metal"}
+SUBGENEROS = {"power-metal": "power metal", "gothic-metal": "gothic metal", "symphonic-metal": "symphonic metal", "heavy-metal": "heavy metal"}
 POR_ARTISTA = 3           # canciones de cada artista en la lista de un subgénero
 REPETIDA = re.compile(r"\b(live|en vivo|ao vivo|remaster\w*|re-?issue|anniversary|instrumental|karaoke|demos?|acoustic|orchestral|remix\w*)\b", re.I)
 REINTENTO_DIAS = 4        # cada cuánto se vuelve a buscar lo que no se encontró
@@ -248,6 +250,67 @@ def actualizar_apple(cc):
         {**{k: r[k] for k in campos if r.get(k)}, "genres": [{"genreId": g["genreId"], "name": g["name"]} for g in r.get("genres", [])]} for r in f["results"]]})
 
 
+def origen_apple(ids, artistas, nombres):
+    """País de los artistas por su identificador exacto de Apple Music en MusicBrainz, que puede estar anotado en cualquier tienda."""
+    faltan = [i for i in ids if "a" + i not in artistas or (not artistas["a" + i]["paises"] and not hace_poco(artistas["a" + i].get("visto")))]
+    enlaces = [f"https://music.apple.com/{t}/artist/{i}" for i in faltan for t in ("us", "cn", "tw", "hk", "sg", "my", "jp", "gb")]
+    halladas = {}
+    for k in range(0, len(enlaces), 80):
+        q = "&".join("resource=" + urllib.parse.quote(u, safe="") for u in enlaces[k:k + 80])
+        try:
+            d = pedir_json("https://musicbrainz.org/ws/2/url?fmt=json&inc=artist-rels&" + q, intentos=5)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            d = {}
+        for u in d.get("urls") or ([d] if d.get("resource") else []):
+            for rel in u.get("relations", []):
+                pais = (rel.get("artist") or {}).get("country") or ""
+                if re.fullmatch(r"[A-WYZ][A-Z]", pais):
+                    halladas.setdefault(u["resource"].rsplit("/", 1)[-1], set()).add(pais)
+        time.sleep(1.2)
+    for i in faltan:
+        artistas["a" + i] = {"nombre": nombres[i], "paises": sorted(halladas.get(i, [])), "visto": dt.date.today().isoformat()}
+
+
+def ranking_apple(cc, artistas, correcciones):
+    """Top 100 de Apple Music, con el mismo formato que los demás. Apple no publica reproducciones, récord ni días en
+    lista, así que esos campos no existen. El movimiento sale del ranking que se guardó aquí el día anterior."""
+    f = pedir_json(f"https://rss.marketingtools.apple.com/api/v2/{cc}/music/most-played/100/songs.json")["feed"]
+    lista = f.get("results", [])
+    if len(lista) < 80 or f.get("country") != cc:
+        raise ValueError("ranking incompleto")
+    dia = dt.datetime.strptime(f["updated"], "%a, %d %b %Y %H:%M:%S %z").astimezone(dt.timezone.utc).date()
+    fichas = {}
+    try:
+        d = pedir_json(f"https://itunes.apple.com/lookup?entity=song&country={cc}&id=" + ",".join(r["id"] for r in lista))
+        fichas = {str(y["trackId"]): y for y in d.get("results", []) if y.get("trackId")}
+    except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as e:
+        print("Álbumes de China no disponibles:", e)
+    nombres = {r["artistId"]: r["artistName"] for r in lista if r.get("artistId")}
+    try:
+        origen_apple(list(nombres), artistas, nombres)
+    except (urllib.error.URLError, TimeoutError, ConnectionError, ValueError) as e:
+        print("Orígenes de China no disponibles:", e)
+    historial = leer(f"historial/{cc}.json", {})
+    ayer = historial.get((dia - dt.timedelta(days=1)).isoformat())
+    antes = {i for d, ids in historial.items() if d < dia.isoformat() for i in ids}
+    tracks = []
+    for n, r in enumerate(lista, 1):
+        clave, ficha = "a" + r["id"], fichas.get(r["id"], {})
+        artista = "a" + r.get("artistId", "")
+        c = {"artistas": [[artista, r["artistName"]]]}
+        cambio = None if ayer is None else ayer.index(clave) + 1 - n if clave in ayer else "re" if clave in antes else "new"
+        tracks.append({"nat": n, "apple": r["id"], "title": r["name"], "artists": c["artistas"], "delta": cambio, "origin": origen(c, artistas, correcciones),
+                       "album": ficha.get("collectionName", ""), "cover": r.get("artworkUrl100", ""), "preview": ficha.get("previewUrl", ""),
+                       "genres": [[int(g["genreId"]), g["name"]] for g in r.get("genres", []) if g["genreId"] != "34"],
+                       "release": r.get("releaseDate", ""), "url": r["url"]})
+    guardar(f"ranking/{cc}.json", {"dia": dia.isoformat(), "fuente": "apple", "tracks": tracks})
+    historial[dia.isoformat()] = ["a" + r["id"] for r in lista]
+    guardar(f"historial/{cc}.json", dict(sorted(historial.items())[-DIAS_HISTORIAL:]))
+    print(f"{cc}: {dia}, {len(tracks)} canciones de Apple Music, {sum(bool(t['origin']) for t in tracks)} con origen")
+
+
 # ───────────── 5. Semana y mes ─────────────
 def anotar_primera(rankings, semanales, catalogo):
     """Anota la fecha más tardía en que cada canción pudo entrar por primera vez en una lista. Si la fecha de
@@ -398,7 +461,7 @@ def actualizar_subgenero(clave, elegidos, fechas):
 
 # ───────────── Programa ─────────────
 def main():
-    p = argparse.ArgumentParser(description="Actualiza los datos de J-POP RADAR")
+    p = argparse.ArgumentParser(description="Actualiza los datos de Music Radar")
     p.add_argument("--max-itunes", type=int, default=120, help="búsquedas máximas en iTunes")
     op = p.parse_args()
     catalogo, artistas = leer("catalogo.json", {}), leer("artistas.json", {})
@@ -431,6 +494,11 @@ def main():
         for c in r["canciones"]:
             c["origen"] = origen(c, artistas, correcciones)
             c["local"] = cc.upper() in c["origen"]
+    for cc in PAISES_APPLE:
+        try:
+            ranking_apple(cc, artistas, correcciones)
+        except Exception as e:
+            avisos.append(f"{cc}: ranking no actualizado ({e})")
     print("Canciones consultadas:", completar_canciones(todos, catalogo, Itunes(op.max_itunes)))
     anotar_primera(rankings, semanales, catalogo)
     guardar("catalogo.json", catalogo)
